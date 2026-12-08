@@ -6,7 +6,8 @@ function showWebGPUInfo() {
     title: "About WebGPU",
     html: `
       <p>WebGPU lets websites use your device's graphics processor to run AI models locally. This showcase requires WebGPU to download or load a model.</p>
-      <p>If WebGPU is unavailable, try a supported browser and update your browser, operating system, and graphics drivers. Check your device's support at <a href="https://webgpureport.org/" target="_blank" rel="noopener noreferrer">WebGPU Report</a>.</p>
+      <p>If WebGPU is unavailable, try a supported browser, you can find a list of supported browsers at the <a href="https://github.com/gpuweb/gpuweb/wiki/Implementation-Status#implementation-status" target="_blank" rel="noopener noreferrer">GPU for the Web Wiki</a>.</p>
+      <p>Check your device's support at <a href="https://webgpureport.org/" target="_blank" rel="noopener noreferrer">WebGPU Report</a>.</p>
     `,
   });
 }
