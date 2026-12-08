@@ -1529,7 +1529,7 @@ html {
         width: 64px;
         flex-basis: 64px;
         align-items: center;
-        padding: var(--space-4) var(--space-2);
+        padding: var(--space-4) var(--space-2) var(--space-4) var(--space-3);
     }
 
     .sidebar.is-collapsed .sidebar-toggle span {
@@ -1543,11 +1543,12 @@ html {
     }
 
     .sidebar.is-collapsed .app-brand {
-        justify-content: center;
+        align-self: flex-start;
+        justify-content: flex-start;
         gap: 0;
         width: 44px;
         min-height: 44px;
-        padding: 0;
+        padding: 0 var(--space-2);
     }
 
     .sidebar.is-collapsed .app-brand > span,
