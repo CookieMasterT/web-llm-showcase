@@ -1,6 +1,8 @@
 import { VIEW_NAVS } from "../config/constants.js";
 import { logger } from "../utils/logger.js";
 
+const MODEL_REQUIRED_TOOLTIP = "Please download the required model first.";
+
 export function initNavigation() {
   allowNavigation(false);
 
@@ -22,7 +24,7 @@ export function initNavigation() {
     element.addEventListener("click", () => {
       const { viewTarget } = element.dataset;
       const navElement = document.getElementById(`nav-${viewTarget}`);
-      if (navElement?.disabled) return;
+      if (navElement?.getAttribute("aria-disabled") === "true") return;
 
       logger.debug(`Navigating to view: "${viewTarget}".`);
       VIEW_NAVS.forEach((v) => {
@@ -50,7 +52,9 @@ function setSidebarCollapsed(sidebar, toggle, collapsed) {
   if (brand) brand.disabled = collapsed;
 
   sidebar.querySelectorAll(".nav-btn").forEach((button) => {
-    if (collapsed) {
+    if (button.getAttribute("aria-disabled") === "true") {
+      button.setAttribute("data-tooltip", MODEL_REQUIRED_TOOLTIP);
+    } else if (collapsed) {
       button.setAttribute("data-tooltip", button.getAttribute("aria-label"));
     } else {
       button.removeAttribute("data-tooltip");
@@ -60,16 +64,22 @@ function setSidebarCollapsed(sidebar, toggle, collapsed) {
 
 export function allowNavigation(allow) {
   const blockedViews = ["chat", "insights"];
+  const sidebar = document.querySelector(".sidebar");
+  const collapsed = sidebar?.classList.contains("is-collapsed");
   blockedViews.forEach((view) => {
     const navElement = document.getElementById(`nav-${view}`);
     if (!navElement) return;
 
-    if (allow) {
-      navElement.disabled = false;
-      navElement.title = "";
+    navElement.setAttribute("aria-disabled", String(!allow));
+    if (!allow) {
+      navElement.setAttribute("data-tooltip", MODEL_REQUIRED_TOOLTIP);
+    } else if (collapsed) {
+      navElement.setAttribute(
+        "data-tooltip",
+        navElement.getAttribute("aria-label"),
+      );
     } else {
-      navElement.disabled = true;
-      navElement.title = "Please download a model first";
+      navElement.removeAttribute("data-tooltip");
     }
   });
 }

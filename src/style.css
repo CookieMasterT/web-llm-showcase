@@ -39,7 +39,7 @@ html {
     transition: all 0.2s ease;
 }
 
-.nav-btn:hover {
+.nav-btn:hover:not(:disabled):not([aria-disabled="true"]) {
     background-color: #3a3a3a;
     color: #fff;
 }
@@ -50,11 +50,13 @@ html {
     border-color: #007bff;
 }
 
-.nav-btn:disabled {
+.nav-btn:disabled,
+.nav-btn[aria-disabled="true"] {
     background-color: #1a1a1a;
     color: #555;
-    border-color: #2c2c2c;
+    border-color: #38383f;
     cursor: not-allowed;
+    opacity: 0.7;
 }
 
 /* Workspace */
@@ -1657,7 +1659,7 @@ html {
         flex: 0 0 18px;
     }
 
-    .nav-btn:hover:not(:disabled) {
+    .nav-btn:hover:not(:disabled):not([aria-disabled="true"]) {
         color: var(--gray-12);
         background: var(--gray-4);
     }
@@ -1676,11 +1678,13 @@ html {
         content: "";
     }
 
-    .nav-btn:disabled {
+    .nav-btn:disabled,
+    .nav-btn[aria-disabled="true"] {
         color: var(--gray-8);
-        background: transparent;
-        border-color: transparent;
+        background: var(--gray-3);
+        border-color: var(--gray-5);
         cursor: not-allowed;
+        opacity: 0.7;
     }
 
     .sidebar-footer {
