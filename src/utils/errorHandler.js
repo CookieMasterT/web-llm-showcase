@@ -1,4 +1,5 @@
 import { logger } from "./logger.js";
+import { showNotification } from "../ui/notification.js";
 
 const UNKNOWN_ERROR_MESSAGE =
   "An unexpected error occurred. Please try again. If the problem continues, check the browser console for details.";
@@ -126,18 +127,13 @@ export function classifyError(error) {
 export function reportError(error, context = "Application error") {
   logger.error(`${context}:`, error);
 
-  const notification = document.getElementById("error-notification");
-  const messageElement = document.getElementById("error-message");
-  const contextElement = document.getElementById("error-context");
-  if (!notification || !messageElement || !contextElement) {
-    logger.error("Error notification UI is unavailable.");
-    return;
-  }
-
   const classifiedError = classifyError(error);
-  contextElement.textContent = context;
-  messageElement.textContent = classifiedError.message;
-  notification.classList.remove("hidden");
+  showNotification({
+    title: context,
+    message: classifiedError.message,
+    type: "error",
+    autoDismiss: false,
+  });
 }
 
 export function initGlobalErrorHandlers() {
@@ -147,9 +143,5 @@ export function initGlobalErrorHandlers() {
 
   window.addEventListener("unhandledrejection", (event) => {
     reportError(event.reason, "Unexpected asynchronous error");
-  });
-
-  document.getElementById("error-dismiss")?.addEventListener("click", () => {
-    document.getElementById("error-notification")?.classList.add("hidden");
   });
 }

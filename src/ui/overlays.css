@@ -1,0 +1,273 @@
+/* eslint-disable css/no-invalid-properties -- Design tokens are defined in ../style.css :root */
+/* Shared Overlay UI Components: Modal, Tooltip, and Notifications */
+
+.ui-modal {
+    padding: 0;
+    border: 1px solid var(--gray-5);
+    border-radius: var(--radius-container);
+    background: var(--gray-2);
+    color: var(--gray-12);
+    width: min(520px, calc(100vw - var(--space-8)));
+    max-width: calc(100vw - var(--space-8));
+    max-height: calc(100dvh - var(--space-8));
+    overflow: hidden;
+    box-shadow: 0 16px 48px rgb(0 0 0 / 0.6);
+}
+
+.ui-modal::backdrop {
+    background: rgb(0 0 0 / 0.75);
+}
+
+.ui-modal-surface {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--space-8));
+}
+
+.ui-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-6);
+    border-bottom: 1px solid var(--gray-4);
+}
+
+.ui-modal-header--untitled {
+    justify-content: flex-end;
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.ui-modal-title {
+    margin: 0;
+    font-size: var(--font-title);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--gray-12);
+    overflow-wrap: anywhere;
+}
+
+.ui-modal-close {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: var(--space-2);
+    border: 1px solid var(--gray-5);
+    border-radius: var(--radius-control);
+    background: var(--gray-3);
+    color: var(--gray-11);
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.ui-modal-close:hover {
+    background: var(--gray-4);
+    border-color: var(--gray-6);
+    color: var(--gray-12);
+}
+
+.ui-modal-close:active {
+    background: var(--gray-5);
+}
+
+.ui-modal-close:focus-visible {
+    outline: 2px solid var(--accent-11);
+    outline-offset: 2px;
+}
+
+.ui-modal-close:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ui-modal-body {
+    padding: var(--space-6);
+    overflow-y: auto;
+    font-size: var(--font-body);
+    line-height: 1.5;
+    color: var(--gray-11);
+}
+
+.ui-modal-text {
+    margin: 0;
+    max-width: 65ch;
+    overflow-wrap: anywhere;
+}
+
+/* Tooltip */
+
+.ui-tooltip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2000;
+    max-width: min(280px, calc(100vw - var(--space-4)));
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--gray-5);
+    border-radius: var(--radius-control);
+    background: var(--gray-3);
+    color: var(--gray-12);
+    font-size: var(--font-small);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+}
+
+.ui-tooltip.hidden {
+    display: none;
+}
+
+/* Notification System (Bottom-Right Overlay) */
+
+.ui-notification-container {
+    position: fixed;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    z-index: 1500;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: min(400px, calc(100vw - var(--space-8)));
+    max-width: calc(100vw - var(--space-8));
+    pointer-events: none;
+}
+
+.ui-notification {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--gray-5);
+    border-left: var(--space-1) solid var(--accent-9);
+    border-radius: var(--radius-container);
+    background: var(--gray-2);
+    color: var(--gray-12);
+    pointer-events: auto;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+    animation: ui-notification-enter 180ms ease-out;
+}
+
+.ui-notification--info {
+    border-left-color: var(--accent-9);
+}
+
+.ui-notification--success {
+    border-left-color: var(--success-9);
+}
+
+.ui-notification--warning {
+    border-left-color: var(--warning-9);
+}
+
+.ui-notification--error {
+    border-left-color: var(--error-9);
+}
+
+.ui-notification-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    color: var(--accent-11);
+}
+
+.ui-notification--success .ui-notification-icon {
+    color: var(--success-11);
+}
+
+.ui-notification--warning .ui-notification-icon {
+    color: var(--warning-11);
+}
+
+.ui-notification--error .ui-notification-icon {
+    color: var(--error-9);
+}
+
+.ui-notification-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.ui-notification-title {
+    display: block;
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-body);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--gray-12);
+    overflow-wrap: anywhere;
+}
+
+.ui-notification-message {
+    margin: 0;
+    font-size: var(--font-body);
+    line-height: 1.5;
+    color: var(--gray-11);
+    overflow-wrap: anywhere;
+}
+
+.ui-notification-close {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1) 0 0;
+    padding: var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--gray-10);
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.ui-notification-close:hover {
+    background: var(--gray-3);
+    border-color: var(--gray-5);
+    color: var(--gray-12);
+}
+
+.ui-notification-close:active {
+    background: var(--gray-4);
+}
+
+.ui-notification-close:focus-visible {
+    outline: 2px solid var(--accent-11);
+    outline-offset: 2px;
+}
+
+.ui-notification-close:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@keyframes ui-notification-enter {
+    from {
+        opacity: 0;
+        transform: translateY(var(--space-2));
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-modal-close,
+    .ui-notification-close {
+        transition: none;
+    }
+
+    .ui-notification {
+        animation: none;
+    }
+}

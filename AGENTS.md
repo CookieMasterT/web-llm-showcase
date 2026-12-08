@@ -26,12 +26,13 @@
 - `eslint.config.js`: ESLint configuration defining linting rules and target files; JavaScript files use LF line endings.
 - `package.json`: Contains project metadata, dependencies, and npm script commands.
 - `tests/markdownFormatter.test.js`: Regression tests for Markdown rendering, code whitespace, HTML escaping, and remote image suppression.
+- `tests/uiOverlays.test.js`: Unit tests for tooltip viewport positioning, notification option normalization, and modal state helpers.
 - `public/`: Contains local model-series logos and the shared external-link icon.
 - `public/icons/`: Contains local Lucide interface icons and their ISC license for navigation, search, model status, and device indicators.
 
-- `src/index.html`: The main HTML entry point for the application, contains raw HTML, import maps, and the shared user-facing error notification.
-- `src/index.js`: The primary JavaScript entry point; initializes application modules and global error handlers.
-- `src/style.css`: Global styles and CSS rules, including the shared error notification.
+- `src/index.html`: The main HTML entry point for the application, containing raw HTML and import maps.
+- `src/index.js`: The primary JavaScript entry point; initializes application modules, shared UI overlays, and global error handlers.
+- `src/style.css`: Global styles and CSS rules, including design tokens in `:root`.
 - `src/config/constants.js`: Application constants and default configuration values, contains the default model, system prompt and available navigation ids.
 - `src/services/chatService.js`: A service for chatView.js, handles the async loop for streaming tokens from the model.
 - `src/services/webllmEngine.js`: A service for modelSetup.js and chatService.js, handles initializing and reloading the WebLLM backend, unloading models, listing available models, and forwarding model-load progress reports.
@@ -44,10 +45,14 @@
 - `src/ui/modelSetup/downloadStep.js`: Handles selected-model formats, download/loading, cache checks, segmented progress, and download button state.
 - `src/ui/modelSetup/shared.js`: Provides shared model catalog state and reusable setup UI helpers used across steps.
 - `src/ui/navigation.js`: Handles the navigation bar (on the left), and whether or not you are allowed to switch to a certain view. doesn't display anything or handle view changes itself. Exposes a function for blocking / allowing navigation from chat / insights, navigating to chat while a model does not exist shouldn't be allowed as usage will always fail and confuse the user.
+- `src/ui/modal.js`: Provides a reusable accessible modal dialog (`openModal`, `closeModal`, `isModalOpen`, `initModal`) using native `<dialog>` with a dimmed backdrop, optional title, arbitrary text or DOM content, and an X close button.
+- `src/ui/tooltip.js`: Provides an instant cursor-following tooltip (`initTooltip`, `attachTooltip`, `detachTooltip`, `showTooltip`, `hideTooltip`, `computeTooltipPosition`) to supersede native HTML `title` attributes, with viewport clamping and keyboard focus support for `[data-tooltip]` elements.
+- `src/ui/notification.js`: Provides a bottom-right overlay notification system (`showNotification`, `dismissNotification`, `clearNotifications`, `initNotifications`) supporting `info`, `success`, `warning`, and `error` types, per-notification customizable `autoDismiss` / `duration`, pause-on-hover/focus, and an X dismiss button.
+- `src/ui/overlays.css`: Styles for the shared modal dialog, cursor-following tooltip, and bottom-right notification overlay components using the project's CSS design tokens.
 - `src/ui/tokenDiagnosticsView.js`: Contains the token diagnostics view, it is split into 2 columns, the left column contains the chosen tokens and special tokens, and the right column contains the current tokens probabilities over all tokens.
 - `src/ui/specialTokens/`: JSON catalogs for visible formatting marks and technical/special token descriptions.
 - `src/utils/probabilityMath.js`: Contains the probability math, which is used to convert the token odds given by the backend into real probabilities (accounting for temperature, and accounting for top-p to show the real probabilities of the tokens).
-- `src/utils/errorHandler.js`: Captures uncaught browser errors and promise rejections, classifies known failures into user-facing guidance (including browser-specific site-data cleanup instructions for storage errors), and displays errors in the shared notification. Unknown errors are passed through as text when available.
+- `src/utils/errorHandler.js`: Captures uncaught browser errors and promise rejections, classifies known failures into user-facing guidance (including browser-specific site-data cleanup instructions for storage errors), and displays persistent error notifications via `src/ui/notification.js`. Unknown errors are passed through as text when available.
 - `src/utils/markdownFormatter.js`: Renders assistant responses as safe Markdown for chat display.
 - `src/utils/logger.js`: Contains the logic for checking whether debug is enabled and passing logged information to the console.
 - `src/utils/debug.js`: Exposes a `window.query` namespace in the browser DevTools console for querying live application state. Add new queries to the `QUERIES` map inside this file. Current commands: `query.help()`, `query.appState()`, `query.completionStatus()`.
