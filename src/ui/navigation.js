@@ -14,10 +14,14 @@ export function initNavigation() {
       logger.debug(`Navigating to view: "${view}".`);
       VIEW_NAVS.forEach((v) => {
         document.getElementById(`${v}-view`).classList.add("hidden");
-        document.getElementById(`nav-${v}`).classList.remove("active");
+        const navButton = document.getElementById(`nav-${v}`);
+        navButton.classList.remove("active");
+        navButton.removeAttribute("aria-current");
       });
       document.getElementById(`${view}-view`).classList.remove("hidden");
-      document.getElementById(`nav-${view}`).classList.add("active");
+      const activeNavButton = document.getElementById(`nav-${view}`);
+      activeNavButton.classList.add("active");
+      activeNavButton.setAttribute("aria-current", "page");
     });
   });
 }

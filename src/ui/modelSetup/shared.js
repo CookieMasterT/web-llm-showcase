@@ -15,13 +15,7 @@ export const cachedVariants = new Set();
 export const setupCacheState = { status: "checking" };
 
 export const setupViewState = {
-  currentSeriesId: null,
   currentModel: null,
-  modelDetailsReturnPage: "landing",
-  landingScrollTop: 0,
-  seriesScrollTop: 0,
-  searchScrollTop: 0,
-  searchWasActive: false,
 };
 
 function getCatalogModels() {
@@ -168,24 +162,48 @@ export function isModelLoaded(model) {
   return model.variants.includes(state.loadedModel);
 }
 
-export function makeBadge(label, modifier = "") {
-  const badge = document.createElement("span");
-  badge.className = `model-badge${modifier ? ` ${modifier}` : ""}`;
-  badge.textContent = label;
-  return badge;
+export function getModelStatus(model) {
+  if (isModelLoaded(model)) {
+    return { label: "Loaded", icon: "/icons/circle-check.svg", type: "loaded" };
+  }
+  if (isModelCached(model)) {
+    return {
+      label: "Downloaded",
+      icon: "/icons/hard-drive.svg",
+      type: "cached",
+    };
+  }
+  if (isModelRecent(model)) {
+    return {
+      label: "Recently used",
+      icon: "/icons/clock-3.svg",
+      type: "recent",
+    };
+  }
+  if (recommendedModelIds.has(model.id)) {
+    return {
+      label: "Recommended",
+      icon: "/icons/sparkles.svg",
+      type: "recommended",
+    };
+  }
+  return null;
 }
 
-export function addModelBadges(container, model) {
-  if (recommendedModelIds.has(model.id)) {
-    container.append(makeBadge("Recommended", "recommended-badge"));
-  }
-  if (isModelLoaded(model)) {
-    container.append(makeBadge("Currently loaded", "loaded-badge"));
-  } else if (isModelCached(model)) {
-    container.append(makeBadge("Already downloaded", "cached-badge"));
-  } else if (isModelRecent(model)) {
-    container.append(makeBadge("Recently used", "recent-badge"));
-  }
+export function appendModelStatus(container, model) {
+  const status = getModelStatus(model);
+  if (!status) return;
+
+  const indicator = document.createElement("span");
+  indicator.className = `model-status model-status-${status.type}`;
+  const icon = document.createElement("img");
+  icon.src = status.icon;
+  icon.alt = "";
+  icon.setAttribute("aria-hidden", "true");
+  const label = document.createElement("span");
+  label.textContent = status.label;
+  indicator.append(icon, label);
+  container.append(indicator);
 }
 
 export function makeExternalLink(url, label, className = "model-card-link") {
@@ -200,7 +218,7 @@ export function makeExternalLink(url, label, className = "model-card-link") {
   };
 
   const icon = document.createElement("img");
-  icon.src = "/link.svg";
+  icon.src = "/icons/external-link.svg";
   icon.alt = "";
   icon.setAttribute("aria-hidden", "true");
   link.append(icon, document.createTextNode(label));
@@ -220,18 +238,22 @@ export function getTaskLabel(task) {
   return taskLabels[task] ?? "Other";
 }
 
-export function makeModelCard(
-  model,
-  { returnPage = "landing", onSelect } = {},
-) {
+export function makeModelCard(model, { onSelect } = {}) {
   const card = document.createElement("article");
   card.className = "model-choice-card";
-  if (isModelLoaded(model)) card.classList.add("loaded-model-card");
+  card.setAttribute("role", "listitem");
+  if (setupViewState.currentModel?.id === model.id) {
+    card.classList.add("selected-model-card");
+  }
 
   const selectButton = document.createElement("button");
   selectButton.className = "model-card-select";
   selectButton.type = "button";
   selectButton.disabled = state.isDownloading;
+  selectButton.setAttribute(
+    "aria-pressed",
+    String(setupViewState.currentModel?.id === model.id),
+  );
 
   const main = document.createElement("span");
   main.className = "model-card-main";
@@ -240,6 +262,13 @@ export function makeModelCard(
     const icon = document.createElement("img");
     icon.className = "model-card-icon";
     icon.src = group.icon;
+    icon.alt = "";
+    icon.setAttribute("aria-hidden", "true");
+    main.append(icon);
+  } else {
+    const icon = document.createElement("img");
+    icon.className = "model-card-icon model-card-generic-icon";
+    icon.src = "/icons/cpu.svg";
     icon.alt = "";
     icon.setAttribute("aria-hidden", "true");
     main.append(icon);
@@ -252,41 +281,30 @@ export function makeModelCard(
   heading.textContent = model.name;
   const metadata = document.createElement("span");
   metadata.className = "model-card-metadata";
-  metadata.textContent = `${model.creator ? `${model.creator} · ` : ""}${model.parameterCount} parameters · ${getTaskLabel(model.task)}`;
-  const badges = document.createElement("span");
-  badges.className = "model-badges";
-  addModelBadges(badges, model);
+  const creator = model.creator ?? group?.creator;
+  metadata.textContent = [
+    group?.groupName,
+    creator,
+    `${model.parameterCount} parameters`,
+    getTaskLabel(model.task),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   info.append(heading, metadata);
   main.append(info);
-  selectButton.append(main, badges);
+  selectButton.append(main);
   if (onSelect) {
-    selectButton.addEventListener("click", () => onSelect(model, returnPage));
+    selectButton.addEventListener("click", () => onSelect(model));
   }
   card.append(selectButton);
 
   const link = makeExternalLink(model.modelCardUrl, "Model card");
-  if (link) selectButton.append(link);
+  const footer = document.createElement("div");
+  footer.className = "model-card-footer";
+  appendModelStatus(footer, model);
+  if (link) footer.append(link);
+  card.append(footer);
   return card;
-}
-
-export function matchesSearch(entry, query) {
-  if (!query) return true;
-  const content = [
-    entry.name,
-    entry.creator,
-    entry.description,
-    ...(entry.models ?? []).flatMap((model) => [
-      model.name,
-      model.creator,
-      model.description,
-      model.parameterCount,
-      ...model.variants,
-    ]),
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-  return content.includes(query);
 }
 
 export function makeEmptyMessage(message) {
@@ -294,34 +312,4 @@ export function makeEmptyMessage(message) {
   element.className = "setup-empty-message";
   element.textContent = message;
   return element;
-}
-
-export function showPage(pageId) {
-  for (const id of ["setup-landing", "series-models", "model-details"]) {
-    document.getElementById(id).classList.toggle("hidden", id !== pageId);
-  }
-  const currentStep = {
-    "setup-landing": 1,
-    "series-models": 2,
-    "model-details": 3,
-  }[pageId];
-  document.querySelectorAll("[data-setup-step]").forEach((step) => {
-    const stepNumber = Number(step.dataset.setupStep);
-    step.classList.toggle("complete", stepNumber < currentStep);
-    step.classList.toggle("active", stepNumber === currentStep);
-    if (stepNumber === currentStep) {
-      step.setAttribute("aria-current", "step");
-    } else {
-      step.removeAttribute("aria-current");
-    }
-  });
-  document.getElementById("setup-stage-instruction").textContent = {
-    "setup-landing": "Choose a model family, or search for a model by name.",
-    "series-models": "Choose a model variant.",
-    "model-details": "Choose a model format, then download it to this browser.",
-  }[pageId];
-}
-
-export function getWorkspace() {
-  return document.querySelector(".workspace");
 }

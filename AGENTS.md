@@ -26,7 +26,8 @@
 - `eslint.config.js`: ESLint configuration defining linting rules and target files; JavaScript files use LF line endings.
 - `package.json`: Contains project metadata, dependencies, and npm script commands.
 - `tests/markdownFormatter.test.js`: Regression tests for Markdown rendering, code whitespace, HTML escaping, and remote image suppression.
-- `public/assets/`: Contains SVG icons named for the model series in `src/models/model_data.json` and a `link.svg` icon. Series use LobeHub creator logos where no dedicated model-series icon is available;
+- `public/`: Contains local model-series logos and the shared external-link icon.
+- `public/icons/`: Contains local Lucide interface icons and their ISC license for navigation, search, model status, and device indicators.
 
 - `src/index.html`: The main HTML entry point for the application, contains raw HTML, import maps, and the shared user-facing error notification.
 - `src/index.js`: The primary JavaScript entry point; initializes application modules and global error handlers.
@@ -38,10 +39,9 @@
 - `src/ui/chatView.js`: Contains functions used to show the chat UI and report inference errors to the user.
 - `src/ui/controls.js`: Binds the 3 inference control buttons: stop, pause and reset, does NOT control the slider, or the message input box.
 - `src/ui/modelSetup.js`: Preserves the model setup module entry point and re-exports its initializer.
-- `src/ui/modelSetup/index.js`: Orchestrates the Series, Model, and Download setup steps and refreshes their views.
-- `src/ui/modelSetup/seriesStep.js`: Renders the model-series catalog and handles the Series selection step.
-- `src/ui/modelSetup/modelStep.js`: Renders model details and handles the Model selection step.
-- `src/ui/modelSetup/downloadStep.js`: Handles model format download/loading, cache checks, segmented progress, completion navigation, and download button state.
+- `src/ui/modelSetup/index.js`: Orchestrates the searchable model catalog and refreshes the selected-model details.
+- `src/ui/modelSetup/modelCatalog.js`: Renders all available models and handles search, family, task, and size filters.
+- `src/ui/modelSetup/downloadStep.js`: Handles selected-model formats, download/loading, cache checks, segmented progress, and download button state.
 - `src/ui/modelSetup/shared.js`: Provides shared model catalog state and reusable setup UI helpers used across steps.
 - `src/ui/navigation.js`: Handles the navigation bar (on the left), and whether or not you are allowed to switch to a certain view. doesn't display anything or handle view changes itself. Exposes a function for blocking / allowing navigation from chat / insights, navigating to chat while a model does not exist shouldn't be allowed as usage will always fail and confuse the user.
 - `src/ui/tokenDiagnosticsView.js`: Contains the token diagnostics view, it is split into 2 columns, the left column contains the chosen tokens and special tokens, and the right column contains the current tokens probabilities over all tokens.

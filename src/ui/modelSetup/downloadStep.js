@@ -9,19 +9,16 @@ import { allowNavigation } from "../navigation.js";
 import { logger } from "../../utils/logger.js";
 import { reportError } from "../../utils/errorHandler.js";
 import {
-  addModelBadges,
-  allModelGroups,
+  appendModelStatus,
   cachedVariants,
   getTaskLabel,
-  getWorkspace,
-  isModelLoaded,
   isVariantRecent,
   makeExternalLink,
   modelByVariant,
+  modelSeriesById,
   saveRecentModel,
   setupCacheState,
   setupViewState,
-  showPage,
 } from "./shared.js";
 
 const CACHE_CHECK_CONCURRENCY = 8;
@@ -351,40 +348,44 @@ function clearModelProgress() {
 
 export function showModelDetails(
   model,
-  returnPage,
-  { preserveScroll = false, updateDownloadButtonState } = {},
+  { focusDetails = false, updateDownloadButtonState } = {},
 ) {
-  const workspace = getWorkspace();
-  const previousScrollTop = workspace.scrollTop;
-  if (!preserveScroll) {
-    if (returnPage === "series") {
-      setupViewState.seriesScrollTop = workspace.scrollTop;
-    } else {
-      setupViewState.landingScrollTop = workspace.scrollTop;
-    }
-  }
   setupViewState.currentModel = model;
-  setupViewState.modelDetailsReturnPage = returnPage;
+  const detailsPanel = document.getElementById("model-details");
+  detailsPanel.classList.add("has-selection");
+  detailsPanel.closest(".model-browser-layout").classList.add("has-selection");
+  document.getElementById("model-detail-empty").classList.add("hidden");
+  document.getElementById("model-download-section").classList.remove("hidden");
   const content = document.getElementById("model-detail-content");
+  content.classList.remove("hidden");
   content.replaceChildren();
 
   const heading = document.createElement("div");
   heading.className = "model-detail-heading";
-  if (isModelLoaded(model)) heading.classList.add("loaded-model-card");
   const header = document.createElement("div");
   header.className = "model-detail-header";
+  const group = modelSeriesById.get(model.id);
+  if (group?.icon) {
+    const icon = document.createElement("img");
+    icon.className = "model-detail-icon";
+    icon.src = group.icon;
+    icon.alt = "";
+    icon.setAttribute("aria-hidden", "true");
+    header.append(icon);
+  }
   const titleBlock = document.createElement("div");
   const title = document.createElement("h3");
   title.textContent = model.name;
   const metadata = document.createElement("p");
   metadata.className = "model-detail-metadata";
-  metadata.textContent = `${model.creator ? `${model.creator} · ` : ""}${model.parameterCount} parameters · ${getTaskLabel(model.task)}`;
+  metadata.textContent = `${model.creator ?? group?.creator ?? "Unknown creator"} · ${model.parameterCount} parameters · ${getTaskLabel(model.task)}`;
   titleBlock.append(title, metadata);
-  const badges = document.createElement("div");
-  badges.className = "model-badges";
-  addModelBadges(badges, model);
-  header.append(titleBlock, badges);
+  header.append(titleBlock);
   heading.append(header);
+  const status = document.createElement("div");
+  status.className = "model-detail-status";
+  appendModelStatus(status, model);
+  if (status.childElementCount) heading.append(status);
 
   if (model.description) {
     const description = document.createElement("p");
@@ -444,15 +445,17 @@ export function showModelDetails(
   select.disabled = state.isDownloading;
   state.selectedModel = select.value;
 
-  showPage("model-details");
-  if (preserveScroll) {
+  updateDownloadButtonState?.();
+  if (focusDetails && window.innerWidth <= 1000) {
     requestAnimationFrame(() => {
-      workspace.scrollTop = previousScrollTop;
+      detailsPanel.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "start",
+      });
     });
-  } else {
-    workspace.scrollTop = 0;
   }
-  updateDownloadButtonState();
 }
 
 export function updateDownloadButtonState() {
@@ -600,7 +603,7 @@ async function startDownload(refreshModelChoiceViews) {
   }
 }
 
-export function initDownloadStep({ showSeries, refreshModelChoiceViews }) {
+export function initDownloadStep({ refreshModelChoiceViews }) {
   document
     .getElementById("model-selection")
     .addEventListener("change", (event) => {
@@ -610,23 +613,6 @@ export function initDownloadStep({ showSeries, refreshModelChoiceViews }) {
   document.addEventListener("model-init-progress", onModelInitProgress);
   document.getElementById("proceed-to-chat").addEventListener("click", () => {
     document.getElementById("nav-chat").click();
-  });
-
-  document.getElementById("back-to-models").addEventListener("click", () => {
-    if (
-      setupViewState.modelDetailsReturnPage === "series" &&
-      setupViewState.currentSeriesId
-    ) {
-      const series = allModelGroups.find(
-        (entry) => entry.id === setupViewState.currentSeriesId,
-      );
-      if (series) {
-        showSeries(series, { preserveScroll: true });
-        return;
-      }
-    }
-    showPage("setup-landing");
-    getWorkspace().scrollTop = setupViewState.landingScrollTop;
   });
 
   document

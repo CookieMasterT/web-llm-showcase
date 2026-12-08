@@ -2,7 +2,7 @@
 <html>
 
 <head>
-    <title>Tokenizer Showcase</title>
+    <title>WebLLM Showcase</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta charset="UTF-8" />
     <link rel="stylesheet" href="style.css" />
@@ -10,15 +10,33 @@
 
 <body>
 <section class="app-container">
-    <!-- Sidebar Navigation -->
-    <section class="sidebar">
-        <button id="nav-setup" class="nav-btn active">Setup</button>
-        <button id="nav-chat" class="nav-btn" disabled title="Please download a model first">Chat</button>
-        <button id="nav-insights" class="nav-btn" disabled>Insights</button>
-    </section>
+    <aside class="sidebar" aria-label="Primary navigation">
+        <a class="app-brand" href="#setup-view" aria-label="WebLLM Showcase">
+            <img src="/icons/cpu.svg" alt="" aria-hidden="true" />
+            <span>WebLLM <small>SHOWCASE</small></span>
+        </a>
+        <nav class="primary-navigation" aria-label="Main views">
+            <button id="nav-setup" class="nav-btn active" type="button" aria-current="page">
+                <img src="/icons/cpu.svg" alt="" aria-hidden="true" />
+                <span>Models</span>
+            </button>
+            <button id="nav-chat" class="nav-btn" type="button" disabled title="Please download a model first">
+                <img src="/icons/message-square.svg" alt="" aria-hidden="true" />
+                <span>Chat</span>
+            </button>
+            <button id="nav-insights" class="nav-btn" type="button" disabled title="Please download a model first">
+                <img src="/icons/chart-no-axes-column-increasing.svg" alt="" aria-hidden="true" />
+                <span>Insights</span>
+            </button>
+        </nav>
+        <div class="sidebar-footer">
+            <span class="connection-indicator" aria-hidden="true"></span>
+            <span>Runs locally in your browser</span>
+        </div>
+    </aside>
 
     <!-- Main Workspace Area -->
-    <section class="workspace">
+    <main class="workspace">
         <section id="error-notification" class="error-notification hidden" role="alert" aria-live="assertive">
             <section>
                 <strong id="error-context"></strong>
@@ -30,116 +48,123 @@
         <!-- SETUP VIEW -->
         <section id="setup-view" class="view-panel">
             <header class="setup-heading">
-                <p class="setup-step-label">STEP 1 · MODEL SETUP</p>
-                <h2>Choose a model to run in your browser</h2>
-                <p>Parameters are the learned weights that shape a model. For the best experience in your browser, aim for a model with 8 billion parameters or fewer.</p>
-                <nav class="setup-progress" aria-label="Model setup progress">
-                    <ol>
-                        <li data-setup-step="1" aria-current="step"><span>1</span> Series</li>
-                        <li data-setup-step="2"><span>2</span> Model</li>
-                        <li data-setup-step="3"><span>3</span> Download</li>
-                    </ol>
-                </nav>
-                <p id="setup-stage-instruction" class="setup-stage-instruction">Choose a model family, or search for a model by name.</p>
+                <div>
+                    <p class="setup-step-label">MODEL LIBRARY</p>
+                    <h1>Explore models</h1>
+                    <p>Browse models that run entirely in your browser. Filter the catalog, compare formats, and download one to get started.</p>
+                </div>
+                <div class="browser-capability">
+                    <img src="/icons/cpu.svg" alt="" aria-hidden="true" />
+                    <span>Private by design</span>
+                    <small>Inference runs on this device</small>
+                </div>
             </header>
 
-            <section id="setup-landing" class="setup-page">
-                <section class="setup-section">
-                    <div class="setup-section-heading">
-                        <div>
-                            <p class="setup-eyebrow">QUICK START</p>
-                            <h3>Recommended models</h3>
-                            <p>Good starting points for exploring local language models, from lightweight to more capable.</p>
-                        </div>
-                    </div>
-                    <div id="recommended-models" class="model-card-grid"></div>
-                </section>
-
-                <section id="personal-models-section" class="setup-section hidden">
-                    <div class="setup-section-heading">
-                        <div>
-                            <p class="setup-eyebrow">ON THIS DEVICE</p>
-                            <h3>Ready to use</h3>
-                            <p>Models you have recently used or models that are already downloaded on this device.</p>
-                        </div>
-                    </div>
-                    <div id="personal-models" class="model-card-grid personal-model-grid"></div>
-                </section>
-
-                <section class="setup-section">
-                    <div class="setup-section-heading setup-browse-heading">
-                        <div>
-                            <p class="setup-eyebrow">EXPLORE</p>
-                            <h3>Choose a model family</h3>
-                            <p>Choose a series to compare models, or use Other for standalone and non-chat models.</p>
-                        </div>
-                        <label class="model-search-label" for="model-search">Search models
-                            <input type="search" id="model-search" placeholder="Search series, models, or creators" autocomplete="off" />
+            <div class="model-browser-layout">
+                <section class="model-browser-main" aria-labelledby="model-list-heading">
+                    <div class="model-browser-toolbar">
+                        <label class="model-search-label" for="model-search">
+                            <span>Search models</span>
+                            <span class="model-search-input">
+                                <img src="/icons/search.svg" alt="" aria-hidden="true" />
+                                <input type="search" id="model-search" placeholder="Name, creator, or model ID" autocomplete="off" />
+                            </span>
                         </label>
+                        <div class="filter-controls">
+                            <label for="model-family-filter">Family
+                                <select id="model-family-filter">
+                                    <option value="all">All families</option>
+                                </select>
+                            </label>
+                            <label for="model-task-filter">Task
+                                <select id="model-task-filter">
+                                    <option value="all">All tasks</option>
+                                    <option value="chat">Chat</option>
+                                    <option value="reasoning">Reasoning</option>
+                                    <option value="vision">Vision</option>
+                                    <option value="embedding">Embeddings</option>
+                                    <option value="text">Text generation</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </label>
+                            <label for="model-size-filter">Size
+                                <select id="model-size-filter">
+                                    <option value="all">Any size</option>
+                                    <option value="compact">Up to 3B</option>
+                                    <option value="balanced">3B–8B</option>
+                                    <option value="large">Over 8B</option>
+                                </select>
+                            </label>
+                            <button id="clear-model-filters" class="clear-filters-button" type="button">Clear filters</button>
+                        </div>
                     </div>
-                    <div id="model-series-list" class="series-card-grid"></div>
+
+                    <div class="results-heading">
+                        <h2 id="model-list-heading">Available models</h2>
+                        <p id="model-result-count" role="status" aria-live="polite"></p>
+                    </div>
+                    <div id="model-list" class="model-list" role="list" aria-label="Available models"></div>
                 </section>
-            </section>
 
-            <section id="series-models" class="setup-page hidden" aria-live="polite">
-                <button id="back-to-setup" class="setup-back-button" type="button">← All series</button>
-                <div id="series-detail-heading" class="series-detail-heading"></div>
-                <div id="series-model-list" class="model-card-grid"></div>
-            </section>
-
-            <section id="model-details" class="setup-page hidden" aria-live="polite">
-                <button id="back-to-models" class="setup-back-button" type="button">← Back</button>
-                <div id="model-detail-content"></div>
-                <div class="download-container">
-                    <div class="download-intro">
-                        <h3>Choose model format</h3>
+                <aside id="model-details" class="model-details-panel" aria-label="Selected model details">
+                    <div id="model-detail-empty" class="model-detail-empty">
+                        <img src="/icons/cpu.svg" alt="" aria-hidden="true" />
+                        <h2>Select a model</h2>
+                        <p>Choose a model from the catalog to review its details and available formats.</p>
+                    </div>
+                    <div id="model-detail-content" class="hidden"></div>
+                    <div id="model-download-section" class="download-container hidden">
+                        <div class="download-intro">
+                            <h3>Model format</h3>
+                            <p>Quantization and compute format affect download size and memory use.</p>
+                        </div>
                         <dl class="format-explainer">
                             <div>
-                                <dt>Weights (q4 or q0)</dt>
-                                <dd>4 bit quantized <code>q4</code> stores weights in 4 bits, reducing download size and memory use. Unquantized <code>q0</code> keeps them as is and uses more memory.</dd>
+                                <dt>Weights</dt>
+                                <dd><code>q4</code> reduces size; <code>q0</code> keeps full precision.</dd>
                             </div>
                             <div>
-                                <dt>Compute format (f16 or f32)</dt>
-                                <dd>floating point <code>f16</code> uses 16-bit numbers during generation; floating point <code>f32</code> uses 32-bit numbers and generally needs more memory.</dd>
+                                <dt>Compute</dt>
+                                <dd><code>f16</code> uses less memory than <code>f32</code>.</dd>
                             </div>
                         </dl>
+                        <div class="download-controls">
+                            <label for="model-selection">Choose format</label>
+                            <select id="model-selection"></select>
+                            <button id="download" type="button">Download</button>
+                        </div>
                     </div>
-                    <div class="download-controls">
-                        <label class="visually-hidden" for="model-selection">Model format</label>
-                        <select id="model-selection"></select>
-                        <button id="download" type="button">Download</button>
+                    <div id="download-status" class="download-progress hidden">
+                        <p class="model-size hidden" aria-live="polite">Estimated model size: <span></span></p>
+                        <section class="loading-step download-step" data-phase="download" aria-labelledby="download-step-title">
+                            <div class="loading-step-header">
+                                <h3 id="download-step-title">Downloading model</h3>
+                                <span class="loading-step-state" aria-live="polite">Waiting</span>
+                            </div>
+                            <div class="segmented-progress" role="progressbar" aria-label="Downloading model" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"></div>
+                            <div class="loading-step-meta">
+                                <span class="loading-count">Waiting for progress</span>
+                                <span class="loading-elapsed">Elapsed: 0 sec</span>
+                                <span class="loading-eta">Estimated time remaining: Calculating…</span>
+                            </div>
+                        </section>
+                        <section class="loading-step load-step" data-phase="load" aria-labelledby="load-step-title">
+                            <div class="loading-step-header">
+                                <h3 id="load-step-title">Loading model</h3>
+                                <span class="loading-step-state" aria-live="polite">Waiting</span>
+                            </div>
+                            <div class="segmented-progress" role="progressbar" aria-label="Loading model" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"></div>
+                            <div class="loading-step-meta">
+                                <span class="loading-count">Waiting for progress</span>
+                                <span class="loading-elapsed">Elapsed: 0 sec</span>
+                                <span class="loading-eta">Estimated time remaining: Calculating…</span>
+                            </div>
+                        </section>
+                        <p class="download-complete hidden" role="status">Your model is loaded and ready to use.</p>
+                        <button id="proceed-to-chat" class="proceed-to-chat hidden" type="button">Open chat</button>
                     </div>
-                </div>
-                <div id="download-status" class="download-progress hidden">
-                    <p class="model-size hidden" aria-live="polite">Estimated model size: <span></span></p>
-                    <section class="loading-step download-step" data-phase="download" aria-labelledby="download-step-title">
-                        <div class="loading-step-header">
-                            <h4 id="download-step-title">Downloading model</h4>
-                            <span class="loading-step-state" aria-live="polite">Waiting</span>
-                        </div>
-                        <div class="segmented-progress" role="progressbar" aria-label="Downloading model" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"></div>
-                        <div class="loading-step-meta">
-                            <span class="loading-count">Waiting for progress</span>
-                            <span class="loading-elapsed">Elapsed: 0 sec</span>
-                            <span class="loading-eta">Estimated time remaining: Calculating…</span>
-                        </div>
-                    </section>
-                    <section class="loading-step load-step" data-phase="load" aria-labelledby="load-step-title">
-                        <div class="loading-step-header">
-                            <h4 id="load-step-title">Loading model</h4>
-                            <span class="loading-step-state" aria-live="polite">Waiting</span>
-                        </div>
-                        <div class="segmented-progress" role="progressbar" aria-label="Loading model" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"></div>
-                        <div class="loading-step-meta">
-                            <span class="loading-count">Waiting for progress</span>
-                            <span class="loading-elapsed">Elapsed: 0 sec</span>
-                            <span class="loading-eta">Estimated time remaining: Calculating…</span>
-                        </div>
-                    </section>
-                    <p class="download-complete hidden" role="status">Your model is loaded, you are ready to begin inference</p>
-                    <button id="proceed-to-chat" class="proceed-to-chat hidden" type="button">Proceed to chat</button>
-                </div>
-            </section>
+                </aside>
+            </div>
         </section>
 
         <!-- CHAT VIEW -->
@@ -237,7 +262,7 @@
             <p>This is a placeholder for the tokenizer insights and statistics dashboard.</p>
         </section>
 
-    </section>
+</main>
 </section>
 
 <script type="importmap">

@@ -6,50 +6,24 @@ import {
   showModelDetails,
   updateDownloadButtonState,
 } from "./downloadStep.js";
-import { initModelStep, showSeries } from "./modelStep.js";
-import { initSeriesStep, renderLanding } from "./seriesStep.js";
-import { allModelGroups, setupViewState } from "./shared.js";
+import { initModelCatalog, renderModelCatalog } from "./modelCatalog.js";
+import { setupViewState } from "./shared.js";
 
-function onSelectModel(model, returnPage) {
-  showModelDetails(model, returnPage, { updateDownloadButtonState });
-}
-
-function onSelectSeries(series, options = {}) {
-  showSeries(series, { ...options, onSelectModel });
+function onSelectModel(model) {
+  showModelDetails(model, {
+    focusDetails: true,
+    updateDownloadButtonState,
+  });
 }
 
 function refreshModelChoiceViews() {
-  renderLanding(onSelectModel, onSelectSeries);
-  if (setupViewState.currentSeriesId) {
-    const series = allModelGroups.find(
-      (entry) => entry.id === setupViewState.currentSeriesId,
-    );
-    if (
-      series &&
-      !document.getElementById("series-models").classList.contains("hidden")
-    ) {
-      showSeries(series, {
-        preserveScroll: true,
-        onSelectModel,
-      });
-    }
-  }
-  if (
-    setupViewState.currentModel &&
-    !document.getElementById("model-details").classList.contains("hidden")
-  ) {
+  renderModelCatalog(onSelectModel);
+  if (setupViewState.currentModel) {
     const selectedVariant = document.getElementById("model-selection").value;
     if (setupViewState.currentModel.variants.includes(selectedVariant)) {
       state.selectedModel = selectedVariant;
     }
-    showModelDetails(
-      setupViewState.currentModel,
-      setupViewState.modelDetailsReturnPage,
-      {
-        preserveScroll: true,
-        updateDownloadButtonState,
-      },
-    );
+    showModelDetails(setupViewState.currentModel);
     const select = document.getElementById("model-selection");
     if (setupViewState.currentModel.variants.includes(selectedVariant)) {
       select.value = selectedVariant;
@@ -60,10 +34,8 @@ function refreshModelChoiceViews() {
 }
 
 export function initModelSetup() {
-  initSeriesStep(onSelectModel, onSelectSeries);
-  initModelStep();
+  initModelCatalog(onSelectModel);
   initDownloadStep({
-    showSeries: onSelectSeries,
     refreshModelChoiceViews,
   });
   logger.debug(
