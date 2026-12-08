@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { computeTooltipPosition } from "../src/ui/tooltip.js";
-import { normalizeNotificationOptions } from "../src/ui/notification.js";
-import { isModalOpen } from "../src/ui/modal.js";
+import { computeTooltipPosition } from "../src/ui/tooltip/tooltip.js";
+import { normalizeNotificationOptions } from "../src/ui/notification/notification.js";
+import { isModalOpen } from "../src/ui/modal/modal.js";
 
 test("computeTooltipPosition places tooltip below and right of cursor when space allows", () => {
   const pos = computeTooltipPosition(100, 100, 120, 32, 1024, 768);

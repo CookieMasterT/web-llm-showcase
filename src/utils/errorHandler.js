@@ -1,5 +1,5 @@
 import { logger } from "./logger.js";
-import { showNotification } from "../ui/notification.js";
+import { showNotification } from "../ui/notification/notification.js";
 
 const UNKNOWN_ERROR_MESSAGE =
   "An unexpected error occurred. Please try again. If the problem continues, check the browser console for details.";

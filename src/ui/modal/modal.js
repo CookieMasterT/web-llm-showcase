@@ -93,18 +93,18 @@ export function initModal() {
 }
 
 /**
- * Opens the modal dialog with the given title and content.
+ * Opens the modal dialog with the given title and HTML markup.
  *
  * @param {object} options
  * @param {string} [options.title] - Optional heading text for the dialog.
- * @param {string|Node} options.content - Plain text or a DOM Node to render inside the dialog.
+ * @param {string} [options.html=""] - HTML markup to render inside the dialog.
  * @param {boolean} [options.closeOnBackdrop=true] - Whether clicking the dimmed backdrop closes the dialog.
  * @param {() => void} [options.onClose] - Callback invoked after the dialog closes.
  * @returns {{ close: () => void }}
  */
 export function openModal(options = {}) {
   const dialog = ensureDialogElement();
-  const { title = "", content = "", closeOnBackdrop = true, onClose } = options;
+  const { title = "", html = "", closeOnBackdrop = true, onClose } = options;
 
   if (dialog.open) {
     dialog.close();
@@ -127,15 +127,7 @@ export function openModal(options = {}) {
     dialog.setAttribute("aria-label", "Information dialog");
   }
 
-  bodyEl.replaceChildren();
-  if (typeof Node !== "undefined" && content instanceof Node) {
-    bodyEl.appendChild(content);
-  } else {
-    const paragraph = document.createElement("p");
-    paragraph.className = "ui-modal-text";
-    paragraph.textContent = content == null ? "" : String(content);
-    bodyEl.appendChild(paragraph);
-  }
+  bodyEl.innerHTML = html;
 
   dialog.showModal();
 
