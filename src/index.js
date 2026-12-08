@@ -8,8 +8,12 @@ import { initNotifications } from "./ui/notification.js";
 import { initLogging } from "./utils/logger.js";
 import { initDebugConsole } from "./utils/debug.js";
 import { initGlobalErrorHandlers } from "./utils/errorHandler.js";
+import { initializeWebGPUData } from "./state/webgpuData.js";
+import { initializeStorageData } from "./state/storageData.js";
 
 // Initialize application modules
+initializeWebGPUData();
+initializeStorageData();
 initDebugConsole();
 initLogging();
 initModal();

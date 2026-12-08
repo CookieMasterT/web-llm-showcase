@@ -8,6 +8,7 @@ import {
 import { allowNavigation } from "../navigation.js";
 import { logger } from "../../utils/logger.js";
 import { reportError } from "../../utils/errorHandler.js";
+import { refreshStorageData } from "../../state/storageData.js";
 import {
   appendModelStatus,
   cachedVariants,
@@ -589,6 +590,7 @@ async function startDownload(refreshModelChoiceViews) {
     completeModelProgress();
     refreshModelChoiceViews();
     updateDownloadButtonState();
+    refreshStorageData();
     if (sendBtn) sendBtn.disabled = false;
     allowNavigation(true);
   } catch (error) {

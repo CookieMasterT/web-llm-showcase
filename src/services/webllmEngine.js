@@ -1,5 +1,6 @@
 import * as webllm from "../../web-llm-unlocked/lib/index.js";
 import { state } from "../state/appState.js";
+import { refreshWebGPUData } from "../state/webgpuData.js";
 import { logger } from "../utils/logger.js";
 
 export const availableModels = webllm.prebuiltAppConfig.model_list.map(
@@ -11,6 +12,7 @@ export const availableModelCardUrls = new Map(
     model.model,
   ]),
 );
+export const cacheBackend = webllm.prebuiltAppConfig.cacheBackend ?? "cache";
 export const hasModelInCache = webllm.hasModelInCache;
 
 // Callback function for initializing progress
@@ -30,6 +32,7 @@ export async function unloadWebLLMEngine() {
   }
   await engine.unload();
   state.loadedModel = null;
+  refreshWebGPUData();
 }
 
 export async function initializeWebLLMEngine() {
@@ -37,5 +40,6 @@ export async function initializeWebLLMEngine() {
   logger.info("Loading model:", state.selectedModel);
   await engine.reload(state.selectedModel);
   state.loadedModel = state.selectedModel;
+  refreshWebGPUData();
   logger.info("Model loaded successfully:", state.loadedModel);
 }

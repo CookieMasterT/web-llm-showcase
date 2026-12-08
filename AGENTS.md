@@ -27,6 +27,7 @@
 - `package.json`: Contains project metadata, dependencies, and npm script commands.
 - `tests/markdownFormatter.test.js`: Regression tests for Markdown rendering, code whitespace, HTML escaping, and remote image suppression.
 - `tests/uiOverlays.test.js`: Unit tests for tooltip viewport positioning, notification option normalization, and modal state helpers.
+- `tests/webgpuData.test.js`: Tests the WebGPU data snapshot for unloaded and loaded model memory estimates.
 - `public/`: Contains local model-series logos and the shared external-link icon.
 - `public/icons/`: Contains local Lucide interface icons and their ISC license for navigation, search, model status, and device indicators.
 
@@ -37,6 +38,8 @@
 - `src/services/chatService.js`: A service for chatView.js, handles the async loop for streaming tokens from the model.
 - `src/services/webllmEngine.js`: A service for modelSetup.js and chatService.js, handles initializing and reloading the WebLLM backend, unloading models, listing available models, and forwarding model-load progress reports.
 - `src/state/appState.js`: Contains the application state, including the current messages, the currently selected model, the currently loaded model, model download/loading state, whether inference is stopped, paused, generating (inference), and the active `completion` iterator (null when idle).
+- `src/state/storageData.js`: Exposes origin storage estimates, downloaded WebLLM model counts and cache size measurements through module exports and `window.storageData`.
+- `src/state/webgpuData.js`: Exposes WebGPU availability, adapter capabilities, device memory information, and the loaded model's WebLLM VRAM requirement estimate through module exports and `window.webgpuData`.
 - `src/ui/chatView.js`: Contains functions used to show the chat UI and report inference errors to the user.
 - `src/ui/controls.js`: Binds the 3 inference control buttons: stop, pause and reset, does NOT control the slider, or the message input box.
 - `src/ui/modelSetup.js`: Preserves the model setup module entry point and re-exports its initializer.
