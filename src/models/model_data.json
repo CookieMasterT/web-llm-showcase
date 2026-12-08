@@ -359,9 +359,20 @@
       "name": "SmolLM",
       "creator": "Hugging Face",
       "icon": "/smollm.svg",
-      "description": "Hugging Face's small language models, designed to run with modest resources. The included Instruct models are tuned for following chat-style prompts.",
-      "modelCardUrl": "https://huggingface.co/models?search=SmolLM2&author=HuggingFaceTB",
+      "description": "Hugging Face's small language models, designed to run with modest resources. The included conversational models are tuned for following chat-style prompts.",
+      "modelCardUrl": "https://huggingface.co/models?search=SmolLM&author=HuggingFaceTB",
       "models": [
+        {
+          "id": "smollm3-3b",
+          "name": "SmolLM3 3B",
+          "parameterCount": "3B",
+          "task": "chat",
+          "modelCardUrl": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B",
+          "variants": [
+            "SmolLM3-3B-q4f16_1-MLC",
+            "SmolLM3-3B-q4f32_1-MLC"
+          ]
+        },
         {
           "id": "smollm2-1.7b-instruct",
           "name": "SmolLM2 1.7B Instruct",
@@ -404,9 +415,20 @@
       "name": "Gemma",
       "creator": "Google",
       "icon": "/gemma.svg",
-      "description": "Google's family of lightweight open models. The available instruction-tuned and chat-tuned releases support general conversational and text tasks.",
+      "description": "Google's family of lightweight open models. The available releases include conversational language models and multimodal vision-language models.",
       "modelCardUrl": "https://huggingface.co/models?search=Gemma&author=google",
       "models": [
+        {
+          "id": "gemma-4-e2b-it",
+          "name": "Gemma 4 E2B IT",
+          "parameterCount": "2B",
+          "task": "vision",
+          "modelCardUrl": "https://huggingface.co/google/gemma-4-E2B-it",
+          "variants": [
+            "gemma-4-E2B-it-q4f16_1-MLC",
+            "gemma-4-E2B-it-q4f32_1-MLC"
+          ]
+        },
         {
           "id": "gemma-2-2b-it",
           "name": "Gemma 2 2B IT",
@@ -875,6 +897,45 @@
         "task": "math",
         "modelCardUrl": "https://huggingface.co/WizardLM/WizardMath-7B-V1.1",
         "variants": ["WizardMath-7B-V1.1-q4f16_1-MLC"]
+      },
+      {
+        "id": "minicpm5-2b",
+        "name": "MiniCPM5 2B",
+        "creator": "OpenBMB",
+        "description": "A compact conversational language model designed for on-device use.",
+        "parameterCount": "2B",
+        "task": "chat",
+        "modelCardUrl": "https://huggingface.co/openbmb/MiniCPM5-2B",
+        "variants": [
+          "MiniCPM5-2B-q4f16_1-MLC",
+          "MiniCPM5-2B-q4f32_1-MLC"
+        ]
+      },
+      {
+        "id": "lfm2.5-1.2b-instruct",
+        "name": "LFM2.5 1.2B Instruct",
+        "creator": "Liquid AI",
+        "description": "An instruction-tuned compact language model from Liquid AI's LFM family, designed for on-device use.",
+        "parameterCount": "1.2B",
+        "task": "chat",
+        "modelCardUrl": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct",
+        "variants": [
+          "LFM2.5-1.2B-Instruct-q4f16_1-MLC",
+          "LFM2.5-1.2B-Instruct-q4f32_1-MLC"
+        ]
+      },
+      {
+        "id": "lfm2.5-350m",
+        "name": "LFM2.5 350M",
+        "creator": "Liquid AI",
+        "description": "A general-purpose instruction-tuned text model from Liquid AI's LFM family, designed for on-device use.",
+        "parameterCount": "350M",
+        "task": "chat",
+        "modelCardUrl": "https://huggingface.co/LiquidAI/LFM2.5-350M",
+        "variants": [
+          "LFM2.5-350M-q4f16_1-MLC",
+          "LFM2.5-350M-q4f32_1-MLC"
+        ]
       },
       {
         "id": "snowflake-arctic-embed-m",
