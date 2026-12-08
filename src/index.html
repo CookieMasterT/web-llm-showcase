@@ -11,35 +11,71 @@
 
 <body>
 <section class="app-container">
-    <aside class="sidebar" aria-label="Primary navigation">
-        <a class="app-brand" href="#setup-view" aria-label="WebLLM Showcase">
+    <aside class="sidebar is-collapsed" aria-label="Primary navigation">
+        <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Expand navigation" aria-expanded="false" aria-controls="primary-navigation" data-tooltip="Expand or collapse navigation">
+            <span aria-hidden="true"></span>
+        </button>
+        <button id="app-brand" class="app-brand" type="button" data-view-target="home" aria-label="WebLLM Showcase home" disabled>
             <img src="/icons/cpu.svg" alt="" aria-hidden="true" />
             <span>WebLLM <small>SHOWCASE</small></span>
-        </a>
-        <nav class="primary-navigation" aria-label="Main views">
-            <button id="nav-setup" class="nav-btn active" type="button" aria-current="page">
+        </button>
+        <nav id="primary-navigation" class="primary-navigation" aria-label="Main views">
+            <button id="nav-home" class="nav-btn active" type="button" data-view-target="home" aria-label="Home" data-tooltip="Home" aria-current="page">
+                <img src="/icons/house.svg" alt="" aria-hidden="true" />
+                <span>Home</span>
+            </button>
+            <button id="nav-setup" class="nav-btn" type="button" data-view-target="setup" aria-label="Models" data-tooltip="Models">
                 <img src="/icons/cpu.svg" alt="" aria-hidden="true" />
                 <span>Models</span>
             </button>
-            <button id="nav-chat" class="nav-btn" type="button" disabled title="Please download a model first">
+            <button id="nav-chat" class="nav-btn" type="button" data-view-target="chat" aria-label="Chat" data-tooltip="Chat" disabled title="Please download a model first">
                 <img src="/icons/message-square.svg" alt="" aria-hidden="true" />
                 <span>Chat</span>
             </button>
-            <button id="nav-insights" class="nav-btn" type="button" disabled title="Please download a model first">
+            <button id="nav-insights" class="nav-btn" type="button" data-view-target="insights" aria-label="Insights" data-tooltip="Insights" disabled title="Please download a model first">
                 <img src="/icons/chart-no-axes-column-increasing.svg" alt="" aria-hidden="true" />
                 <span>Insights</span>
             </button>
         </nav>
-        <div class="sidebar-footer">
-            <span class="connection-indicator" aria-hidden="true"></span>
-            <span>Runs locally in your browser</span>
+        <div class="sidebar-footer" aria-live="polite">
+            <span class="connection-indicator is-idle" aria-hidden="true"></span>
+            <span id="sidebar-model-status">No model running</span>
         </div>
     </aside>
 
     <!-- Main Workspace Area -->
     <main class="workspace">
+        <!-- HOME VIEW -->
+        <section id="home-view" class="view-panel home-view" aria-labelledby="home-heading">
+            <div class="home-content">
+                <div class="home-hero">
+                    <p class="home-eyebrow">WEBLLM SHOWCASE</p>
+                    <h1 id="home-heading">See how language models work, one token at a time.</h1>
+                    <p class="home-description">Explore generative AI running entirely in your browser. Choose a model, watch it generate text, and inspect the tokens and probabilities behind every response.</p>
+                    <button class="home-action" type="button" data-view-target="setup">Explore models</button>
+                </div>
+                <section class="home-features" aria-label="What you can explore">
+                    <article>
+                        <img src="/icons/cpu.svg" alt="" aria-hidden="true" />
+                        <h2>Run locally</h2>
+                        <p>Download a model and run inference on your device, right in the browser.</p>
+                    </article>
+                    <article>
+                        <img src="/icons/message-square.svg" alt="" aria-hidden="true" />
+                        <h2>Watch generation</h2>
+                        <p>See a response arrive token by token and control its generation speed.</p>
+                    </article>
+                    <article>
+                        <img src="/icons/chart-no-axes-column-increasing.svg" alt="" aria-hidden="true" />
+                        <h2>Explore the details</h2>
+                        <p>Inspect selected tokens and compare the probabilities of likely alternatives.</p>
+                    </article>
+                </section>
+            </div>
+        </section>
+
         <!-- SETUP VIEW -->
-        <section id="setup-view" class="view-panel">
+        <section id="setup-view" class="view-panel hidden">
             <header class="setup-heading">
                 <div>
                     <p class="setup-step-label">MODEL LIBRARY</p>
@@ -47,9 +83,9 @@
                     <p>Browse models that run entirely in your browser. Filter the catalog, compare formats, and download one to get started.</p>
                 </div>
                 <div class="browser-capability">
-                    <img src="/icons/cpu.svg" alt="" aria-hidden="true" />
-                    <span>Private by design</span>
-                    <small>Inference runs on this device</small>
+                    <p id="webgpu-status" class="browser-capability-status" aria-live="polite">Checking WebGPU…</p>
+                    <p class="browser-capability-note">Required to run models in your browser.</p>
+                    <button id="webgpu-info" class="webgpu-info-link" type="button">More info</button>
                 </div>
             </header>
 
@@ -124,7 +160,13 @@
                         <div class="download-controls">
                             <label for="model-selection">Choose format</label>
                             <select id="model-selection"></select>
-                            <button id="download" type="button">Download</button>
+                            <div class="download-action">
+                                <button id="download" type="button">Download</button>
+                                <button id="webgpu-download-blocker" class="webgpu-download-blocker" type="button" hidden>
+                                    <span>WebGPU not available</span>
+                                    <span class="webgpu-blocker-more-info">More info</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                     <div id="download-status" class="download-progress hidden">

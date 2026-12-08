@@ -8,6 +8,7 @@ import {
 } from "./downloadStep.js";
 import { initModelCatalog, renderModelCatalog } from "./modelCatalog.js";
 import { setupViewState } from "./shared.js";
+import { initWebGPUCapability } from "./webgpuCapability.js";
 
 function onSelectModel(model) {
   showModelDetails(model, {
@@ -35,6 +36,7 @@ function refreshModelChoiceViews() {
 
 export function initModelSetup() {
   initModelCatalog(onSelectModel);
+  initWebGPUCapability({ updateDownloadButtonState });
   initDownloadStep({
     refreshModelChoiceViews,
   });

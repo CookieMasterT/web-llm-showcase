@@ -29,7 +29,7 @@
 - `tests/uiOverlays.test.js`: Unit tests for tooltip viewport positioning, notification option normalization, and modal state helpers.
 - `tests/webgpuData.test.js`: Tests the WebGPU data snapshot for unloaded and loaded model memory estimates.
 - `public/`: Contains local model-series logos and the shared external-link icon.
-- `public/icons/`: Contains local Lucide interface icons and their ISC license for navigation, search, model status, and device indicators.
+- `public/icons/`: Contains local Lucide interface icons and their ISC license for home navigation, search, model status, and device indicators.
 
 - `src/index.html`: The main HTML entry point for the application, containing raw HTML and import maps.
 - `src/index.js`: The primary JavaScript entry point; initializes application modules, shared UI overlays, and global error handlers.
@@ -46,8 +46,9 @@
 - `src/ui/modelSetup/index.js`: Orchestrates the searchable model catalog and refreshes the selected-model details.
 - `src/ui/modelSetup/modelCatalog.js`: Renders all available models and handles search, family, task, and size filters.
 - `src/ui/modelSetup/downloadStep.js`: Handles selected-model formats, download/loading, cache checks, segmented progress, and download button state.
+- `src/ui/modelSetup/webgpuCapability.js`: Displays WebGPU availability, explains requirements in the shared modal, and blocks model actions when WebGPU is unavailable.
 - `src/ui/modelSetup/shared.js`: Provides shared model catalog state and reusable setup UI helpers used across steps.
-- `src/ui/navigation.js`: Handles the navigation bar (on the left), and whether or not you are allowed to switch to a certain view. doesn't display anything or handle view changes itself. Exposes a function for blocking / allowing navigation from chat / insights, navigating to chat while a model does not exist shouldn't be allowed as usage will always fail and confuse the user.
+- `src/ui/navigation.js`: Handles the collapsible navigation sidebar, view switching, and whether navigation to chat / insights is allowed. Exposes a function for blocking / allowing navigation from chat / insights; navigating to chat while a model does not exist shouldn't be allowed as usage will always fail and confuse the user.
 - `src/ui/modal.js`: Provides a reusable accessible modal dialog (`openModal`, `closeModal`, `isModalOpen`, `initModal`) using native `<dialog>` with a dimmed backdrop, optional title, arbitrary text or DOM content, and an X close button.
 - `src/ui/tooltip.js`: Provides an instant cursor-following tooltip (`initTooltip`, `attachTooltip`, `detachTooltip`, `showTooltip`, `hideTooltip`, `computeTooltipPosition`) to supersede native HTML `title` attributes, with viewport clamping and keyboard focus support for `[data-tooltip]` elements.
 - `src/ui/notification.js`: Provides a bottom-right overlay notification system (`showNotification`, `dismissNotification`, `clearNotifications`, `initNotifications`) supporting `info`, `success`, `warning`, and `error` types, per-notification customizable `autoDismiss` / `duration`, pause-on-hover/focus, and an X dismiss button.

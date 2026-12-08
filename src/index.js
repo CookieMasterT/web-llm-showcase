@@ -8,11 +8,34 @@ import { initNotifications } from "./ui/notification.js";
 import { initLogging } from "./utils/logger.js";
 import { initDebugConsole } from "./utils/debug.js";
 import { initGlobalErrorHandlers } from "./utils/errorHandler.js";
-import { initializeWebGPUData } from "./state/webgpuData.js";
+import {
+  initializeWebGPUData,
+  subscribeToWebGPUData,
+} from "./state/webgpuData.js";
 import { initializeStorageData } from "./state/storageData.js";
 
 // Initialize application modules
 initializeWebGPUData();
+subscribeToWebGPUData((data) => {
+  const status = document.getElementById("sidebar-model-status");
+  const indicator = document.querySelector(".connection-indicator");
+  if (!status || !indicator) return;
+
+  indicator.classList.toggle("is-running", data.model.loaded);
+  indicator.classList.toggle("is-idle", !data.model.loaded);
+
+  if (!data.model.loaded) {
+    status.textContent = "No model running";
+    return;
+  }
+
+  const memoryMB = data.model.estimatedMemoryMB;
+  const memoryEstimate =
+    memoryMB === null
+      ? "GPU memory estimate unavailable"
+      : `Estimated GPU memory: ~${memoryMB >= 1024 ? `${(memoryMB / 1024).toFixed(1)} GB` : `${Math.round(memoryMB)} MB`}`;
+  status.textContent = `Model running · ${memoryEstimate}`;
+});
 initializeStorageData();
 initDebugConsole();
 initLogging();

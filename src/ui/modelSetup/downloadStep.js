@@ -9,6 +9,7 @@ import { allowNavigation } from "../navigation.js";
 import { logger } from "../../utils/logger.js";
 import { reportError } from "../../utils/errorHandler.js";
 import { refreshStorageData } from "../../state/storageData.js";
+import { getWebGPUData } from "../../state/webgpuData.js";
 import {
   appendModelStatus,
   cachedVariants,
@@ -464,6 +465,7 @@ export function updateDownloadButtonState() {
   const select = document.getElementById("model-selection");
   if (!downloadBtn || !select) return;
 
+  const webgpuAvailable = getWebGPUData().webgpu.canRun === true;
   const currentSelection = select.value;
   const modelIsLoaded =
     state.loadedModel && currentSelection === state.loadedModel;
@@ -486,6 +488,7 @@ export function updateDownloadButtonState() {
     downloadBtn.textContent = "Download";
     downloadBtn.title = "";
   }
+  if (!webgpuAvailable) downloadBtn.disabled = true;
 
   if (
     !state.isDownloading &&
@@ -545,6 +548,7 @@ async function updateCachedVariants(refreshModelChoiceViews) {
 
 async function startDownload(refreshModelChoiceViews) {
   if (state.isDownloading) return;
+  if (getWebGPUData().webgpu.canRun !== true) return;
   if (state.loadedModel && state.selectedModel === state.loadedModel) return;
 
   const downloadingModel = state.selectedModel;
