@@ -1,6 +1,7 @@
 import { initNavigation } from "./ui/navigation.js";
 import { initModelSetup } from "./ui/modelSetup.js";
-import { initChatView } from "./ui/chatView.js";
+import { initChatView, resetChat } from "./ui/chatView.js";
+import { initChatSettings } from "./ui/chatSettings.js";
 import { initControls } from "./ui/controls.js";
 import { initModal } from "./ui/modal/modal.js";
 import { initTooltip } from "./ui/tooltip/tooltip.js";
@@ -19,6 +20,12 @@ initializeWebGPUData();
 subscribeToWebGPUData((data) => {
   const status = document.getElementById("sidebar-model-status");
   const indicator = document.querySelector(".connection-indicator");
+  const chatModelName = document.getElementById("chat-model-name");
+  if (chatModelName) {
+    chatModelName.textContent = data.model.loaded
+      ? data.model.id
+      : "No model loaded";
+  }
   if (!status || !indicator) return;
 
   indicator.classList.toggle("is-running", data.model.loaded);
@@ -45,5 +52,6 @@ initNotifications();
 initGlobalErrorHandlers();
 initNavigation();
 initModelSetup();
+initChatSettings();
 initChatView();
-initControls();
+initControls({ onReset: resetChat });

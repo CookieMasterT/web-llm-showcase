@@ -7,14 +7,15 @@ import {
   updateProbabilitiesChart,
 } from "../ui/tokenDiagnosticsView.js";
 import { logger } from "../utils/logger.js";
+import { syncGenerationControls } from "../ui/controls.js";
 
 export async function streamingGenerating(
   messages,
   onUpdate,
   onFinish,
   onError,
+  onUsage = () => {},
 ) {
-  const stopBtn = document.getElementById("stop-btn");
   try {
     let curMessage = "";
     let lastSampledToken;
@@ -37,17 +38,7 @@ export async function streamingGenerating(
     state.isResetting = false;
     state.isInferring = true;
 
-    // Disable inference controls and reenable stop button.
-    if (tempInput) {
-      tempInput.disabled = true;
-    }
-    if (toppInput) {
-      toppInput.disabled = true;
-    }
-    if (stopBtn) {
-      stopBtn.disabled = false;
-      stopBtn.textContent = "STOP";
-    }
+    syncGenerationControls();
 
     state.completion = await engine.chat.completions.create({
       stream: true,
@@ -56,9 +47,16 @@ export async function streamingGenerating(
       top_logprobs: 10,
       temperature: isNaN(temperature) ? 1.0 : temperature,
       top_p: isNaN(top_p) ? 1.0 : top_p,
+      stream_options: { include_usage: true },
     });
 
     for await (const chunk of state.completion) {
+      if (chunk.usage && !state.isResetting) {
+        onUsage(chunk.usage);
+      }
+      const choice = chunk.choices?.[0];
+      if (!choice) continue;
+
       if (state.isStopped) {
         // Generation stopped: drain remaining chunk(s) without UI rendering
         // so WebLLM's generator can cleanly reach its lock release.
@@ -75,11 +73,15 @@ export async function streamingGenerating(
       }
 
       // Check if the model stopped using its configured stop condition.
-      const isNaturallyStopped = chunk.choices[0].finish_reason === "stop";
+      const isNaturallyStopped = choice.finish_reason === "stop";
 
       // Apply speed delay (slider value represents delay in ms)
+      const speedValue = Number.parseInt(
+        document.getElementById("speed-slider")?.value ?? "1000",
+        10,
+      );
       const speedDelay =
-        1000 - parseInt(document.getElementById("speed-slider").value);
+        1000 - (Number.isFinite(speedValue) ? speedValue : 1000);
       if (speedDelay > 0 && !state.isStopped && !isNaturallyStopped) {
         await new Promise((resolve) => setTimeout(resolve, speedDelay));
       }
@@ -94,8 +96,8 @@ export async function streamingGenerating(
       }
 
       // append the new content to the current message and update the UI
-      let curDelta = chunk.choices[0].delta.content;
-      const logprobsObj = chunk.choices[0].logprobs;
+      let curDelta = choice.delta.content;
+      const logprobsObj = choice.logprobs;
       const selectedTokenLogprob = logprobsObj?.content?.[0];
       if (selectedTokenLogprob) {
         lastSampledToken = selectedTokenLogprob.token;
@@ -162,18 +164,12 @@ export async function streamingGenerating(
     state.completion = null;
     state.isInferring = false;
     state.isResetting = false;
-    const tempInput = document.getElementById("temp-input");
-    const toppInput = document.getElementById("topp-input");
-    if (tempInput) {
-      tempInput.disabled = false;
+    state.isPaused = false;
+    state.isStopped = false;
+    syncGenerationControls();
+    const sendButton = document.getElementById("send");
+    if (sendButton) {
+      sendButton.disabled = state.isDownloading || state.loadedModel === null;
     }
-    if (toppInput) {
-      toppInput.disabled = false;
-    }
-    if (stopBtn) {
-      stopBtn.textContent = "STOP";
-      stopBtn.disabled = true;
-    }
-    document.getElementById("send").disabled = false;
   }
 }

@@ -16,4 +16,6 @@ export const state = {
   isResetting: false, // if the active generation was interrupted to clear the chat.
   isInferring: false, // if the model is currently generating
   completion: null, // the current completion object
+  chatView: "chat", // selected placeholder view: chat, text, or token
+  showProbabilities: true, // whether the live probability panel is visible
 };

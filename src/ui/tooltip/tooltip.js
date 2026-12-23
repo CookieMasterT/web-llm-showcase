@@ -48,16 +48,19 @@ export function computeTooltipPosition(
 }
 
 function ensureTooltipElement() {
-  if (tooltipEl && document.body.contains(tooltipEl)) {
-    return tooltipEl;
+  // A native dialog is rendered in the browser's top layer. Keep its tooltip
+  // inside that same layer instead of relying on z-index against the dialog.
+  const layer = activeTarget?.closest?.("dialog[open]") ?? document.body;
+  if (!tooltipEl) {
+    tooltipEl = document.createElement("div");
+    tooltipEl.id = TOOLTIP_ID;
+    tooltipEl.className = "ui-tooltip hidden";
+    tooltipEl.setAttribute("role", "tooltip");
+    tooltipEl.setAttribute("aria-hidden", "true");
   }
-
-  tooltipEl = document.createElement("div");
-  tooltipEl.id = TOOLTIP_ID;
-  tooltipEl.className = "ui-tooltip hidden";
-  tooltipEl.setAttribute("role", "tooltip");
-  tooltipEl.setAttribute("aria-hidden", "true");
-  document.body.appendChild(tooltipEl);
+  if (tooltipEl.parentElement !== layer) {
+    layer.appendChild(tooltipEl);
+  }
   return tooltipEl;
 }
 
@@ -117,6 +120,9 @@ export function hideTooltip() {
   tooltipEl.classList.add("hidden");
   tooltipEl.setAttribute("aria-hidden", "true");
   tooltipEl.textContent = "";
+  if (tooltipEl.parentElement !== document.body) {
+    document.body.appendChild(tooltipEl);
+  }
 }
 
 function handlePointerOver(event) {

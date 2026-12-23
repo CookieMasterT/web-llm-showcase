@@ -34,6 +34,9 @@ export function initNavigation() {
         navButton.removeAttribute("aria-current");
       });
       document.getElementById(`${viewTarget}-view`).classList.remove("hidden");
+      document
+        .querySelector(".workspace")
+        ?.classList.toggle("chat-active", viewTarget === "chat");
       const activeNavButton = document.getElementById(`nav-${viewTarget}`);
       activeNavButton.classList.add("active");
       activeNavButton.setAttribute("aria-current", "page");

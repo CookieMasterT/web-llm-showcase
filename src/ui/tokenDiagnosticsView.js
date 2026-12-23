@@ -112,10 +112,11 @@ export function updateProbabilitiesChart(
   chosenTokenLogprob,
 ) {
   const chart = document.getElementById("probabilities-chart");
+  if (!chart || chart.closest("[hidden]")) return;
   chart.innerHTML = "";
 
-  const temp = parseFloat(document.getElementById("temp-input").value);
-  const top_p = parseFloat(document.getElementById("topp-input").value);
+  const temp = parseFloat(document.getElementById("temp-input")?.value ?? "1");
+  const top_p = parseFloat(document.getElementById("topp-input")?.value ?? "1");
   const finalTemp = isNaN(temp) ? 1.0 : temp;
   const finalTopP = isNaN(top_p) ? 1.0 : top_p;
 
@@ -160,7 +161,8 @@ export function updateProbabilitiesChart(
 
     const tokenLabel = document.createElement("div");
     tokenLabel.classList.add("prob-tok");
-    tokenLabel.textContent = item.token;
+    tokenLabel.textContent = `${formatTokenForDisplay(item.token)}`;
+    tokenLabel.title = item.token;
 
     const barContainer = document.createElement("div");
     barContainer.classList.add("prob-bar-container");
@@ -189,13 +191,20 @@ export function updateProbabilitiesChart(
     row.appendChild(pickChanceVal);
     chart.appendChild(row);
   });
+
+  const empty = document.getElementById("probabilities-empty");
+  if (empty) empty.hidden = withRawChance.length > 0;
+  const status = document.getElementById("probabilities-status");
+  if (status) status.textContent = "Live";
 }
 
 export function appendChosenTokenVisual(tokenText, isSpecialToken = false) {
   const display = document.getElementById("chosen-tokens-display");
+  if (!display) return;
   if (
     display.textContent.includes("As text is generated here") ||
-    display.textContent.includes("No formatting or technical tokens yet")
+    display.textContent.includes("No formatting or technical tokens yet") ||
+    display.textContent.includes("No special tokens recorded yet")
   ) {
     display.innerHTML = "";
   }
@@ -226,6 +235,22 @@ export function resetSpecialTokens() {
   updateSpecialTokenCategories();
 }
 
+export function resetProbabilitiesChart() {
+  const chart = document.getElementById("probabilities-chart");
+  if (chart) chart.replaceChildren();
+  const empty = document.getElementById("probabilities-empty");
+  if (empty) empty.hidden = false;
+  const status = document.getElementById("probabilities-status");
+  if (status) status.textContent = "Waiting";
+}
+
+export function resetTokenDiagnostics() {
+  const display = document.getElementById("chosen-tokens-display");
+  if (display) display.replaceChildren();
+  resetSpecialTokens();
+  resetProbabilitiesChart();
+}
+
 function updateSpecialTokenCategories() {
   const formattingList = document.querySelector(".formatting-marks-list");
   const technicalList = document.querySelector(".technical-tokens-list");
@@ -254,8 +279,7 @@ function updateSpecialTokenCategories() {
       if (!placeholder) {
         placeholder = document.createElement("p");
         placeholder.className = "special-tokens-placeholder";
-        placeholder.textContent =
-          "As text is generated here, new tokens appear...";
+        placeholder.textContent = "No special tokens recorded yet.";
         section.appendChild(placeholder);
       }
     } else {

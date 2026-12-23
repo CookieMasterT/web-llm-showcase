@@ -21,6 +21,7 @@ test("preserves indentation in complete and streaming code fences", () => {
     html,
     /<code class="language-python">if True:\n {4}print\('ok'\)<\/code>/,
   );
+  assert.match(html, /<pre tabindex="0">/);
 });
 
 test("escapes raw HTML and prevents remote images from loading", () => {
