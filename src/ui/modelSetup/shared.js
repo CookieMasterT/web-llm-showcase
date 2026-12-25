@@ -1,15 +1,13 @@
 import { state } from "../../state/appState.js";
 import modelData from "../../models/model_data.json";
-import {
-  availableModels,
-  availableModelCardUrls,
-} from "../../services/webllmEngine.js";
+import { availableModels } from "../../services/webllmEngine.js";
 import { logger } from "../../utils/logger.js";
 
 const RECENT_MODELS_COOKIE = "webllm-recent-models";
 const MAX_RECENT_MODELS = 5;
 const availableModelSet = new Set(availableModels);
 const recommendedModelIds = new Set(modelData.recommended_models);
+const blacklistedModelIds = new Set(modelData.blacklisted_models ?? []);
 const recentModels = readRecentModels();
 export const cachedVariants = new Set();
 export const setupCacheState = { status: "checking" };
@@ -17,6 +15,13 @@ export const setupCacheState = { status: "checking" };
 export const setupViewState = {
   currentModel: null,
 };
+
+function isBlacklistedModel(model) {
+  return (
+    blacklistedModelIds.has(model.id) ||
+    model.variants.some((variant) => blacklistedModelIds.has(variant))
+  );
+}
 
 function getCatalogModels() {
   const series = modelData.series.map((entry) => ({
@@ -38,6 +43,8 @@ function getCatalogModels() {
       ),
     }))
     .filter((model) => model.variants.length > 0);
+  // Computed before blacklisting so blacklisted models are not re-added
+  // below as uncatalogued models.
   const documentedVariants = new Set(
     [...series.flatMap(({ models }) => models), ...otherModels].flatMap(
       ({ variants }) => variants,
@@ -46,6 +53,7 @@ function getCatalogModels() {
 
   for (const modelId of availableModels) {
     if (documentedVariants.has(modelId)) continue;
+    if (blacklistedModelIds.has(modelId)) continue;
     otherModels.push({
       id: `uncatalogued-${modelId}`,
       name: modelId,
@@ -56,16 +64,23 @@ function getCatalogModels() {
         modelId.match(/(?:^|-)(\d+(?:\.\d+)?[BM])(?:-|$)/i)?.[1] ??
         "Not specified",
       task: "unknown",
-      modelCardUrl: availableModelCardUrls.get(modelId) ?? null,
+      // Undocumented models have no catalog metadata, so no model card
+      // link is shown for them.
+      modelCardUrl: null,
       variants: [modelId],
     });
   }
 
   return {
-    series,
+    series: series
+      .map((entry) => ({
+        ...entry,
+        models: entry.models.filter((model) => !isBlacklistedModel(model)),
+      }))
+      .filter((entry) => entry.models.length > 0),
     other: {
       ...modelData.other,
-      models: otherModels,
+      models: otherModels.filter((model) => !isBlacklistedModel(model)),
     },
   };
 }
@@ -82,7 +97,7 @@ export const allModelGroups = [
     groupId: catalog.other.id,
     groupName: catalog.other.name,
   },
-];
+].filter((group) => group.models.length > 0);
 export const modelSeriesById = new Map();
 export const modelById = new Map();
 export const modelByVariant = new Map();

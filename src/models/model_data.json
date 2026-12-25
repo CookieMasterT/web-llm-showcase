@@ -7,6 +7,12 @@
     "phi-3.5-mini-instruct",
     "qwen3-8b"
   ],
+  "blacklisted_models": [
+    "snowflake-arctic-embed-m",
+    "snowflake-arctic-embed-s",
+    "phi-3.5-vision-instruct",
+    "gemma-4-e2b-it"
+  ],
   "variantLegend": {
     "q4": "4-bit quantized weights.",
     "q0": "Unquantized weights.",
