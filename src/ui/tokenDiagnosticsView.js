@@ -198,7 +198,7 @@ export function updateProbabilitiesChart(
   if (status) status.textContent = "Live";
 }
 
-export function appendChosenTokenVisual(tokenText, isSpecialToken = false) {
+export function appendChosenTokenVisual(tokenText) {
   const display = document.getElementById("chosen-tokens-display");
   if (!display) return;
   if (
@@ -210,10 +210,7 @@ export function appendChosenTokenVisual(tokenText, isSpecialToken = false) {
   }
   const span = document.createElement("span");
   span.classList.add("chosen-token-span");
-  const technicalSpecial = isSpecialToken
-    ? isEndingToken(tokenText)
-    : isEndingToken(tokenText);
-  if (technicalSpecial) {
+  if (isEndingToken(tokenText)) {
     span.classList.add("end-token");
   }
   appendFormattedTokenText(span, tokenText);

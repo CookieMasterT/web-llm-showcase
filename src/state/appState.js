@@ -1,4 +1,4 @@
-import { DEFAULT_SYSTEM_PROMPT, DEFAULT_MODEL } from "../config/constants.js";
+import { DEFAULT_SYSTEM_PROMPT } from "../config/constants.js";
 
 export const messages = [
   {
@@ -8,7 +8,6 @@ export const messages = [
 ];
 
 export const state = {
-  selectedModel: DEFAULT_MODEL,
   loadedModel: null, // the currently loaded/running model, or null if none loaded
   isDownloading: false, // if a model is being downloaded or loaded
   isPaused: false, // if the model should pause due to the user hitting "PAUSE".
