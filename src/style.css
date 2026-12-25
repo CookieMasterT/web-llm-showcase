@@ -9,6 +9,38 @@ html {
     overflow: hidden;
 }
 
+/* Selection behavior: icons, media, and control labels are never selectable,
+   so Ctrl+A or drag selection cannot highlight them or interfere with clicks.
+   Content text (chat messages, descriptions, model card info) stays selectable. */
+/* eslint-disable css/use-baseline -- unprefixed user-select is not baseline yet
+   (Safari only supports the -webkit- prefixed form, which is declared alongside). */
+img,
+svg,
+video,
+canvas {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+button,
+select,
+summary,
+input[type="range"],
+input[type="checkbox"],
+input[type="radio"] {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* The model card info sits inside the card's select button but is content,
+   not a control label, so it must remain selectable. */
+.model-card-info {
+    -webkit-user-select: text;
+    user-select: text;
+}
+/* eslint-enable css/use-baseline */
+
 .app-container {
     display: flex;
     height: 100vh;
@@ -1854,9 +1886,9 @@ html {
     }
 
     .browser-capability {
-        display: grid;
-        align-content: start;
-        gap: var(--space-2);
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-3);
         min-width: 240px;
         padding: var(--space-3);
         background: var(--gray-2);
@@ -1864,30 +1896,38 @@ html {
         border-radius: var(--radius-container);
     }
 
-    .browser-capability-status {
+    .browser-capability.is-unavailable {
+        background: var(--gray-3);
+        border-color: var(--warning-9);
+    }
+
+    .browser-capability-warning-icon {
+        display: none;
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        color: var(--warning-11);
+    }
+
+    .browser-capability.is-unavailable .browser-capability-warning-icon {
+        display: block;
+    }
+
+    .browser-capability-body {
         display: flex;
-        align-items: center;
+        flex-direction: column;
         gap: var(--space-2);
+        min-width: 0;
+    }
+
+    .browser-capability-status {
         margin: 0;
         color: var(--gray-12);
         font-weight: 700;
     }
 
-    .browser-capability-status::before {
-        width: var(--space-2);
-        height: var(--space-2);
-        flex: 0 0 var(--space-2);
-        background: var(--warning-9);
-        border-radius: 50%;
-        content: "";
-    }
-
-    .browser-capability-status.is-available::before {
-        background: var(--success-9);
-    }
-
-    .browser-capability-status.is-unavailable::before {
-        background: var(--error-9);
+    .browser-capability.is-unavailable .browser-capability-status {
+        color: var(--warning-11);
     }
 
     .browser-capability-note {
@@ -1899,7 +1939,7 @@ html {
     }
 
     .webgpu-info-link {
-        justify-self: start;
+        align-self: flex-start;
         min-height: 44px;
         padding: 0;
         color: var(--accent-11);

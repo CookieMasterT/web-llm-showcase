@@ -69,15 +69,14 @@ export function initWebGPUCapability({ updateDownloadButtonState }) {
 
   const status = document.getElementById("webgpu-status");
   const blocker = document.getElementById("webgpu-download-blocker");
+  const container = status.closest(".browser-capability");
 
   return subscribeToWebGPUData((data) => {
     const { canRun } = data.webgpu;
-    status.classList.toggle("is-available", canRun === true);
-    status.classList.toggle("is-unavailable", canRun === false);
-    status.classList.toggle("is-checking", canRun === null);
+    container.classList.toggle("is-unavailable", canRun === false);
     status.textContent =
       canRun === true
-        ? "WebGPU available"
+        ? "WebGPU is available"
         : canRun === false
           ? "WebGPU unavailable"
           : "Checking WebGPU…";

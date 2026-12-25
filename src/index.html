@@ -30,11 +30,11 @@
                 <img src="/icons/cpu.svg" alt="" aria-hidden="true" />
                 <span>Models</span>
             </button>
-            <button id="nav-chat" class="nav-btn" type="button" data-view-target="chat" aria-label="Chat" data-tooltip="Please download the required model first." aria-disabled="true">
+            <button id="nav-chat" class="nav-btn" type="button" data-view-target="chat" aria-label="Chat" data-tooltip="Please download the required model weights first." aria-disabled="true">
                 <img src="/icons/message-square.svg" alt="" aria-hidden="true" />
                 <span>Chat</span>
             </button>
-            <button id="nav-insights" class="nav-btn" type="button" data-view-target="insights" aria-label="Insights" data-tooltip="Please download the required model first." aria-disabled="true">
+            <button id="nav-insights" class="nav-btn" type="button" data-view-target="insights" aria-label="Insights" data-tooltip="Please download the required model weights first." aria-disabled="true">
                 <img src="/icons/chart-no-axes-column-increasing.svg" alt="" aria-hidden="true" />
                 <span>Insights</span>
             </button>
@@ -85,9 +85,16 @@
                     <p>Browse models to be downloaded to your browser. Filter the catalog, compare formats, and download one to get started.</p>
                 </div>
                 <div class="browser-capability">
-                    <p id="webgpu-status" class="browser-capability-status" aria-live="polite">Checking WebGPU…</p>
-                    <p class="browser-capability-note">Required to run models in your browser.</p>
-                    <button id="webgpu-info" class="webgpu-info-link" type="button">More info</button>
+                    <svg class="browser-capability-warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                        <path d="M12 9v4" />
+                        <path d="M12 17h.01" />
+                    </svg>
+                    <div class="browser-capability-body">
+                        <p id="webgpu-status" class="browser-capability-status" aria-live="polite">Checking WebGPU…</p>
+                        <p class="browser-capability-note">Required to run models in your browser.</p>
+                        <button id="webgpu-info" class="webgpu-info-link" type="button">More info</button>
+                    </div>
                 </div>
             </header>
 
