@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DEFAULT_MODEL } from "../src/config/constants.js";
 import { state } from "../src/state/appState.js";
 import {
   getWebGPUData,
   initializeWebGPUData,
 } from "../src/state/webgpuData.js";
+
+const DEFAULT_MODEL = "SmolLM2-1.7B-Instruct-q4f16_1-MLC";
 
 test("getWebGPUData reports no model memory estimate when no model is loaded", () => {
   const previousModel = state.loadedModel;
