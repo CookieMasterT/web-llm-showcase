@@ -292,6 +292,11 @@ export function makeModelCard(model, { onSelect } = {}) {
     .join(" · ");
   info.append(heading, metadata);
   main.append(info);
+  // The status badge has no action of its own, so it belongs inside the
+  // select button: it shares the card's background and hover. Only the
+  // model card link stays outside the button, in the footer, because
+  // clicking it is deliberately not equivalent to clicking the card.
+  appendModelStatus(main, model);
   selectButton.append(main);
   if (onSelect) {
     selectButton.addEventListener("click", () => onSelect(model));
@@ -299,11 +304,12 @@ export function makeModelCard(model, { onSelect } = {}) {
   card.append(selectButton);
 
   const link = makeExternalLink(model.modelCardUrl, "Model card");
-  const footer = document.createElement("div");
-  footer.className = "model-card-footer";
-  appendModelStatus(footer, model);
-  if (link) footer.append(link);
-  card.append(footer);
+  if (link) {
+    const footer = document.createElement("div");
+    footer.className = "model-card-footer";
+    footer.append(link);
+    card.append(footer);
+  }
   return card;
 }
 

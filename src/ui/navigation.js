@@ -1,7 +1,7 @@
 import { VIEW_NAVS } from "../config/constants.js";
 import { logger } from "../utils/logger.js";
 
-const MODEL_REQUIRED_TOOLTIP = "Please download the required model first.";
+const MODEL_REQUIRED_TOOLTIP = "Please download the model weights first.";
 
 export function initNavigation() {
   allowNavigation(false);

@@ -249,7 +249,6 @@ input[type="radio"] {
 .series-choice-card:hover {
     background: #20252b;
     border-color: #4c88bd;
-    transform: translateY(-2px);
 }
 
 .loaded-model-card {
@@ -2113,10 +2112,12 @@ input[type="radio"] {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
-        gap: var(--space-3);
+        /* No gap or padding here: the select button spans the whole card up
+           to the model card link, so no dead strip is left between them. */
+        gap: 0;
         min-width: 0;
         margin: 0;
-        padding: 0 var(--space-3);
+        padding: 0;
         background: transparent;
         border: 0;
         border-bottom: 1px solid var(--gray-4);
@@ -2143,7 +2144,9 @@ input[type="radio"] {
         width: 100%;
         min-width: 0;
         min-height: 72px;
-        padding: var(--space-3) 0;
+        /* Horizontal padding insets the content from the hover background's
+           edges, so the icon and status badge are never flush against it. */
+        padding: var(--space-3);
         color: inherit;
         text-align: left;
         background: transparent;
@@ -2220,7 +2223,6 @@ input[type="radio"] {
         align-items: center;
         justify-content: flex-end;
         gap: var(--space-3);
-        min-width: 100px;
     }
 
     /* Reset the base .model-card-link margins (margin-top: auto pushes the
@@ -2229,6 +2231,9 @@ input[type="radio"] {
         margin: 0;
     }
 
+    /* Status badges are plain, non-clickable labels rendered inside the
+       card's select button: flat (no background of their own) and always
+       neutral gray, never the link blue, so they never look clickable. */
     .model-status {
         display: inline-flex;
         align-items: center;
@@ -2236,19 +2241,12 @@ input[type="radio"] {
         color: var(--gray-10);
         font-size: var(--font-small);
         white-space: nowrap;
+        background: transparent;
     }
 
     .model-status img {
         width: 16px;
         height: 16px;
-    }
-
-    .model-status-loaded {
-        color: var(--success-11);
-    }
-
-    .model-status-recommended {
-        color: var(--accent-11);
     }
 
     .model-card-link,
@@ -2257,7 +2255,9 @@ input[type="radio"] {
         align-items: center;
         gap: var(--space-1);
         min-height: 44px;
-        padding: var(--space-2);
+        /* Horizontal padding keeps the link content inset from the card's
+           edge; all of it stays clickable as part of the link. */
+        padding: var(--space-2) var(--space-3);
         color: var(--accent-11);
         font-size: var(--font-small);
         text-decoration: none;
@@ -2708,7 +2708,7 @@ input[type="radio"] {
         .model-choice-card {
             grid-template-columns: minmax(0, 1fr);
             gap: 0;
-            padding: 0 var(--space-3);
+            padding: 0;
         }
 
         .model-card-select {
@@ -2716,8 +2716,9 @@ input[type="radio"] {
         }
 
         .model-card-footer {
-            justify-content: space-between;
-            min-width: 0;
+            /* Only the model card link remains in the footer (the status
+               badge moved into the select button); keep it right-aligned. */
+            justify-content: flex-end;
             min-height: 36px;
             padding: 0 0 var(--space-2) 48px;
         }
