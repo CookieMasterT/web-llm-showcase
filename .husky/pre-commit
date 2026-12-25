@@ -1,3 +1,4 @@
 git submodule update --remote -- web-llm-unlocked
 git add web-llm-unlocked
 npx lint-staged
+npm test
