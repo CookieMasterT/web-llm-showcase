@@ -36,6 +36,7 @@
           "name": "Llama 3.2 1B Instruct",
           "parameterCount": "1B",
           "task": "chat",
+          "description": "Meta's smallest Llama 3.2, instruction-tuned to follow prompts. Very light, but with limited knowledge and reasoning.",
           "modelCardUrl": "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct",
           "variants": [
             "Llama-3.2-1B-Instruct-q4f32_1-MLC",
@@ -49,6 +50,7 @@
           "name": "Llama 3.2 3B Instruct",
           "parameterCount": "3B",
           "task": "chat",
+          "description": "A larger Llama 3.2, instruction-tuned to follow prompts. More capable than the 1B while still small.",
           "modelCardUrl": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct",
           "variants": [
             "Llama-3.2-3B-Instruct-q4f32_1-MLC",
@@ -60,6 +62,7 @@
           "name": "Llama 3.1 8B Instruct",
           "parameterCount": "8B",
           "task": "chat",
+          "description": "A mid-size Llama 3.1, instruction-tuned to follow prompts. A good balance of capability and size.",
           "modelCardUrl": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
           "variants": [
             "Llama-3.1-8B-Instruct-q4f32_1-MLC-1k",
@@ -73,6 +76,7 @@
           "name": "Llama 3.1 70B Instruct",
           "parameterCount": "70B",
           "task": "chat",
+          "description": "The largest Llama 3.1, instruction-tuned to follow prompts. Far too large to run on most setups.",
           "modelCardUrl": "https://huggingface.co/meta-llama/Llama-3.1-70B-Instruct",
           "variants": ["Llama-3.1-70B-Instruct-q3f16_1-MLC"]
         },
@@ -81,6 +85,7 @@
           "name": "Llama 3 8B Instruct",
           "parameterCount": "8B",
           "task": "chat",
+          "description": "An older mid-size Llama, instruction-tuned to follow prompts. Outperformed by newer 8B models.",
           "modelCardUrl": "https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct",
           "variants": [
             "Llama-3-8B-Instruct-q4f32_1-MLC-1k",
@@ -94,6 +99,7 @@
           "name": "Llama 3 70B Instruct",
           "parameterCount": "70B",
           "task": "chat",
+          "description": "The largest Llama 3, instruction-tuned to follow prompts. Far too large to run on most setups.",
           "modelCardUrl": "https://huggingface.co/meta-llama/Meta-Llama-3-70B-Instruct",
           "variants": ["Llama-3-70B-Instruct-q3f16_1-MLC"]
         },
@@ -102,6 +108,7 @@
           "name": "Llama 2 7B Chat",
           "parameterCount": "7B",
           "task": "chat",
+          "description": "An older Llama 2 tuned for back-and-forth chat rather than single instructions. Largely superseded by newer versions.",
           "modelCardUrl": "https://huggingface.co/meta-llama/Llama-2-7b-chat-hf",
           "variants": [
             "Llama-2-7b-chat-hf-q4f32_1-MLC-1k",
@@ -115,6 +122,7 @@
           "name": "Llama 2 13B Chat",
           "parameterCount": "13B",
           "task": "chat",
+          "description": "A larger Llama 2 tuned for back-and-forth chat. Slower than the 7B with little benefit today.",
           "modelCardUrl": "https://huggingface.co/meta-llama/Llama-2-13b-chat-hf",
           "variants": ["Llama-2-13b-chat-hf-q4f16_1-MLC"]
         }
@@ -133,6 +141,7 @@
           "name": "DeepSeek R1 Distill Qwen 7B",
           "parameterCount": "7B",
           "task": "reasoning",
+          "description": "A Qwen 7B distilled from DeepSeek R1 and tuned for step-by-step reasoning. Thinks longer than plain chat models.",
           "modelCardUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
           "variants": [
             "DeepSeek-R1-Distill-Qwen-7B-q4f16_1-MLC",
@@ -144,6 +153,7 @@
           "name": "DeepSeek R1 Distill Llama 8B",
           "parameterCount": "8B",
           "task": "reasoning",
+          "description": "A Llama 8B distilled from DeepSeek R1 and tuned for step-by-step reasoning. Thinks longer than plain chat models.",
           "modelCardUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
           "variants": [
             "DeepSeek-R1-Distill-Llama-8B-q4f32_1-MLC",
@@ -165,6 +175,7 @@
           "name": "Hermes 2 Theta Llama 3 8B",
           "parameterCount": "8B",
           "task": "chat",
+          "description": "An instruction-tuned Llama 3 8B from Nous Research's Hermes 2 series, tuned for assistant-style chat.",
           "modelCardUrl": "https://huggingface.co/NousResearch/Hermes-2-Theta-Llama-3-8B",
           "variants": [
             "Hermes-2-Theta-Llama-3-8B-q4f16_1-MLC",
@@ -176,6 +187,7 @@
           "name": "Hermes 2 Pro Llama 3 8B",
           "parameterCount": "8B",
           "task": "chat",
+          "description": "The Pro variant of Hermes 2 on Llama 3 8B, instruction-tuned for chat and for tool use (function calling).",
           "modelCardUrl": "https://huggingface.co/NousResearch/Hermes-2-Pro-Llama-3-8B",
           "variants": [
             "Hermes-2-Pro-Llama-3-8B-q4f16_1-MLC",
@@ -187,6 +199,7 @@
           "name": "Hermes 3 Llama 3.2 3B",
           "parameterCount": "3B",
           "task": "chat",
+          "description": "Hermes 3 on a small Llama 3.2 3B, instruction-tuned for assistant-style chat in a compact size.",
           "modelCardUrl": "https://huggingface.co/NousResearch/Hermes-3-Llama-3.2-3B",
           "variants": [
             "Hermes-3-Llama-3.2-3B-q4f32_1-MLC",
@@ -198,6 +211,7 @@
           "name": "Hermes 3 Llama 3.1 8B",
           "parameterCount": "8B",
           "task": "chat",
+          "description": "Hermes 3 on Llama 3.1 8B, instruction-tuned for assistant-style chat with stronger reasoning.",
           "modelCardUrl": "https://huggingface.co/NousResearch/Hermes-3-Llama-3.1-8B",
           "variants": [
             "Hermes-3-Llama-3.1-8B-q4f32_1-MLC",
@@ -209,6 +223,7 @@
           "name": "Hermes 2 Pro Mistral 7B",
           "parameterCount": "7B",
           "task": "chat",
+          "description": "Hermes 2 Pro built on Mistral 7B, instruction-tuned for chat and for tool use (function calling).",
           "modelCardUrl": "https://huggingface.co/NousResearch/Hermes-2-Pro-Mistral-7B",
           "variants": ["Hermes-2-Pro-Mistral-7B-q4f16_1-MLC"]
         }
@@ -227,6 +242,7 @@
           "name": "Phi 3.5 Mini Instruct",
           "parameterCount": "3.8B",
           "task": "chat",
+          "description": "Microsoft's compact instruction-tuned model. Capable for its size, with a long context window.",
           "modelCardUrl": "https://huggingface.co/microsoft/Phi-3.5-mini-instruct",
           "variants": [
             "Phi-3.5-mini-instruct-q4f16_1-MLC",
@@ -240,6 +256,7 @@
           "name": "Phi 3.5 Vision Instruct",
           "parameterCount": "4.2B",
           "task": "vision",
+          "description": "A vision-language Phi model, instruction-tuned to discuss images as well as text.",
           "modelCardUrl": "https://huggingface.co/microsoft/Phi-3.5-vision-instruct",
           "variants": [
             "Phi-3.5-vision-instruct-q4f16_1-MLC",
@@ -251,6 +268,7 @@
           "name": "Phi 4 Mini Instruct",
           "parameterCount": "3.8B",
           "task": "chat",
+          "description": "A newer compact Phi, instruction-tuned with a focus on reasoning and math despite its small size.",
           "modelCardUrl": "https://huggingface.co/microsoft/Phi-4-mini-instruct",
           "variants": [
             "Phi-4-mini-instruct-q4f16_1-MLC",
@@ -262,6 +280,7 @@
           "name": "Phi 3 Mini 4K Instruct",
           "parameterCount": "3.8B",
           "task": "chat",
+          "description": "The original Phi 3 Mini, instruction-tuned with a 4K (4096-token) context window. Superseded by newer Phi models.",
           "modelCardUrl": "https://huggingface.co/microsoft/Phi-3-mini-4k-instruct",
           "variants": [
             "Phi-3-mini-4k-instruct-q4f16_1-MLC",
@@ -275,6 +294,7 @@
           "name": "Phi 2",
           "parameterCount": "2.7B",
           "task": "text",
+          "description": "An older small Microsoft base model, good at text completion but not tuned for chat or instructions.",
           "modelCardUrl": "https://huggingface.co/microsoft/phi-2",
           "variants": [
             "phi-2-q4f16_1-MLC",
@@ -288,6 +308,7 @@
           "name": "Phi 1.5",
           "parameterCount": "1.3B",
           "task": "text",
+          "description": "A very small older Microsoft model for basic text completion. Not tuned for chat or instructions.",
           "modelCardUrl": "https://huggingface.co/microsoft/phi-1_5",
           "variants": [
             "phi-1_5-q4f16_1-MLC",
@@ -311,6 +332,7 @@
           "name": "Mistral 7B Instruct v0.3",
           "parameterCount": "7B",
           "task": "chat",
+          "description": "Mistral's instruction-tuned 7B (v0.3). A solid general chat model with a large context window.",
           "modelCardUrl": "https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3",
           "variants": [
             "Mistral-7B-Instruct-v0.3-q4f16_1-MLC",
@@ -322,6 +344,7 @@
           "name": "Mistral 7B Instruct v0.2",
           "parameterCount": "7B",
           "task": "chat",
+          "description": "The previous v0.2 of Mistral's instruction-tuned 7B. Nearly identical to v0.3 in practice.",
           "modelCardUrl": "https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.2",
           "variants": ["Mistral-7B-Instruct-v0.2-q4f16_1-MLC"]
         },
@@ -330,6 +353,7 @@
           "name": "Ministral 3 3B Base",
           "parameterCount": "3B",
           "task": "text",
+          "description": "A base (untuned) Ministral 3 model. Completes text but is not tuned for chat or instructions.",
           "modelCardUrl": "https://huggingface.co/mistralai/Ministral-3-3B-Base-2512",
           "variants": [
             "Ministral-3-3B-Base-2512-q4f16_1-MLC",
@@ -341,6 +365,7 @@
           "name": "Ministral 3 3B Reasoning",
           "parameterCount": "3B",
           "task": "reasoning",
+          "description": "A Ministral 3 variant tuned for step-by-step reasoning rather than casual chat.",
           "modelCardUrl": "https://huggingface.co/mistralai/Ministral-3-3B-Reasoning-2512",
           "variants": [
             "Ministral-3-3B-Reasoning-2512-q4f16_1-MLC",
@@ -352,6 +377,7 @@
           "name": "Ministral 3 3B Instruct",
           "parameterCount": "3B",
           "task": "chat",
+          "description": "Ministral 3 instruction-tuned for following prompts and chatting. The general-purpose pick of the three.",
           "modelCardUrl": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512",
           "variants": [
             "Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC",
@@ -365,7 +391,7 @@
       "name": "SmolLM",
       "creator": "Hugging Face",
       "icon": "/smollm.svg",
-      "description": "Hugging Face's small language models, designed to run with modest resources. The included conversational models are tuned for following chat-style prompts.",
+      "description": "Hugging Face's small language models. The included conversational models are tuned for following chat-style prompts.",
       "modelCardUrl": "https://huggingface.co/models?search=SmolLM&author=HuggingFaceTB",
       "models": [
         {
@@ -373,6 +399,7 @@
           "name": "SmolLM3 3B",
           "parameterCount": "3B",
           "task": "chat",
+          "description": "Hugging Face's newest small model, tuned for chat with reasoning support. Larger than SmolLM2.",
           "modelCardUrl": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B",
           "variants": [
             "SmolLM3-3B-q4f16_1-MLC",
@@ -384,6 +411,7 @@
           "name": "SmolLM2 1.7B Instruct",
           "parameterCount": "1.7B",
           "task": "chat",
+          "description": "A small instruction-tuned SmolLM2. Capable chat for its size.",
           "modelCardUrl": "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct",
           "variants": [
             "SmolLM2-1.7B-Instruct-q4f16_1-MLC",
@@ -395,6 +423,7 @@
           "name": "SmolLM2 360M Instruct",
           "parameterCount": "360M",
           "task": "chat",
+          "description": "A tiny instruction-tuned SmolLM2. Very fast, but with limited knowledge.",
           "modelCardUrl": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct",
           "variants": [
             "SmolLM2-360M-Instruct-q0f16-MLC",
@@ -408,6 +437,7 @@
           "name": "SmolLM2 135M Instruct",
           "parameterCount": "135M",
           "task": "chat",
+          "description": "The smallest SmolLM2, instruction-tuned for chat. Handles only simple prompts.",
           "modelCardUrl": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct",
           "variants": [
             "SmolLM2-135M-Instruct-q0f16-MLC",
@@ -429,6 +459,7 @@
           "name": "Gemma 4 E2B IT",
           "parameterCount": "2B",
           "task": "vision",
+          "description": "A small Gemma 4 vision-language model (E2B denotes a small variant) that discusses images and text; \"IT\" denotes being instruction tuned.",
           "modelCardUrl": "https://huggingface.co/google/gemma-4-E2B-it",
           "variants": [
             "gemma-4-E2B-it-q4f16_1-MLC",
@@ -440,6 +471,7 @@
           "name": "Gemma 2 2B IT",
           "parameterCount": "2B",
           "task": "chat",
+          "description": "Google's small Gemma 2, tuned for chat and following prompts; \"IT\" denotes being instruction tuned.",
           "modelCardUrl": "https://huggingface.co/google/gemma-2-2b-it",
           "variants": [
             "gemma-2-2b-it-q4f16_1-MLC",
@@ -453,6 +485,7 @@
           "name": "Gemma 2 9B IT",
           "parameterCount": "9B",
           "task": "chat",
+          "description": "A larger Gemma 2, more capable at chat and reasoning than the 2B; \"IT\" denotes being instruction tuned.",
           "modelCardUrl": "https://huggingface.co/google/gemma-2-9b-it",
           "variants": [
             "gemma-2-9b-it-q4f16_1-MLC",
@@ -464,6 +497,7 @@
           "name": "Gemma 2 2B Japanese IT",
           "parameterCount": "2B",
           "task": "chat",
+          "description": "A Gemma 2 2B tuned specifically for Japanese; \"IT\" denotes being instruction tuned.",
           "modelCardUrl": "https://huggingface.co/google/gemma-2-2b-jpn-it",
           "variants": [
             "gemma-2-2b-jpn-it-q4f16_1-MLC",
@@ -475,6 +509,7 @@
           "name": "Gemma 3 1B IT",
           "parameterCount": "1B",
           "task": "chat",
+          "description": "The smallest Gemma 3, very light but limited; \"IT\" denotes being instruction tuned.",
           "modelCardUrl": "https://huggingface.co/google/gemma-3-1b-it",
           "variants": ["gemma3-1b-it-q4f16_1-MLC"]
         },
@@ -483,6 +518,7 @@
           "name": "Gemma 2B IT",
           "parameterCount": "2B",
           "task": "chat",
+          "description": "The original Gemma 2B, an older, smaller Google model tuned for chat; \"IT\" denotes being instruction tuned.",
           "modelCardUrl": "https://huggingface.co/google/gemma-2b-it",
           "variants": [
             "gemma-2b-it-q4f16_1-MLC",
@@ -506,6 +542,7 @@
           "name": "OLMo 2 7B Instruct (November 2024)",
           "parameterCount": "7B",
           "task": "chat",
+          "description": "Allen AI's open OLMo 2 7B from November 2024, instruction-tuned for assistant-style chat.",
           "modelCardUrl": "https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct",
           "variants": [
             "OLMo-2-1124-7B-Instruct-q4f16_1-MLC",
@@ -517,6 +554,7 @@
           "name": "OLMo 2 1B Instruct (April 2025)",
           "parameterCount": "1B",
           "task": "chat",
+          "description": "A small open OLMo 2 from April 2025, instruction-tuned for assistant-style chat.",
           "modelCardUrl": "https://huggingface.co/allenai/OLMo-2-0425-1B-Instruct",
           "variants": [
             "OLMo-2-0425-1B-Instruct-q4f16_1-MLC",
@@ -538,6 +576,7 @@
           "name": "Qwen3 0.6B",
           "parameterCount": "0.6B",
           "task": "chat",
+          "description": "The smallest Qwen3, tuned for chat with optional step-by-step reasoning. Very light, but with limited knowledge.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen3-0.6B",
           "variants": [
             "Qwen3-0.6B-q4f16_1-MLC",
@@ -551,6 +590,7 @@
           "name": "Qwen3 1.7B",
           "parameterCount": "1.7B",
           "task": "chat",
+          "description": "A small Qwen3, tuned for chat with optional step-by-step reasoning. More capable than the 0.6B while still light.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen3-1.7B",
           "variants": [
             "Qwen3-1.7B-q4f16_1-MLC",
@@ -562,6 +602,7 @@
           "name": "Qwen3 4B",
           "parameterCount": "4B",
           "task": "chat",
+          "description": "A mid-size Qwen3, tuned for chat with optional step-by-step reasoning. A good balance of capability and size.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen3-4B",
           "variants": [
             "Qwen3-4B-q4f16_1-MLC",
@@ -573,6 +614,7 @@
           "name": "Qwen3 8B",
           "parameterCount": "8B",
           "task": "chat",
+          "description": "The largest Qwen3 here, tuned for chat with optional step-by-step reasoning. The most capable of the Qwen3 sizes.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen3-8B",
           "variants": [
             "Qwen3-8B-q4f16_1-MLC",
@@ -584,6 +626,7 @@
           "name": "Qwen3.5 0.8B",
           "parameterCount": "0.8B",
           "task": "chat",
+          "description": "The smallest Qwen3.5, an incremental update on Qwen3 with similar chat and reasoning skills. Very light.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen3.5-0.8B",
           "variants": [
             "Qwen3.5-0.8B-q4f16_1-MLC",
@@ -596,6 +639,7 @@
           "name": "Qwen3.5 2B",
           "parameterCount": "2B",
           "task": "chat",
+          "description": "A small Qwen3.5, an incremental update on Qwen3. More capable than the 0.8B while still light.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen3.5-2B",
           "variants": [
             "Qwen3.5-2B-q4f16_1-MLC",
@@ -607,6 +651,7 @@
           "name": "Qwen3.5 4B",
           "parameterCount": "4B",
           "task": "chat",
+          "description": "A mid-size Qwen3.5, an incremental update on Qwen3 with similar chat and reasoning skills.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen3.5-4B",
           "variants": [
             "Qwen3.5-4B-q4f16_1-MLC",
@@ -618,6 +663,7 @@
           "name": "Qwen3.5 9B",
           "parameterCount": "9B",
           "task": "chat",
+          "description": "The largest Qwen3.5 here, an incremental update on Qwen3. The most capable of the Qwen3.5 sizes.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen3.5-9B",
           "variants": [
             "Qwen3.5-9B-q4f16_1-MLC",
@@ -629,6 +675,7 @@
           "name": "Qwen2.5 0.5B Instruct",
           "parameterCount": "0.5B",
           "task": "chat",
+          "description": "The smallest Qwen2.5, instruction-tuned for following prompts and chat. Very light, but limited.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
           "variants": [
             "Qwen2.5-0.5B-Instruct-q4f16_1-MLC",
@@ -642,6 +689,7 @@
           "name": "Qwen2.5 1.5B Instruct",
           "parameterCount": "1.5B",
           "task": "chat",
+          "description": "A small Qwen2.5, instruction-tuned for following prompts and chat. Capable for its size.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct",
           "variants": [
             "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
@@ -653,6 +701,7 @@
           "name": "Qwen2.5 3B Instruct",
           "parameterCount": "3B",
           "task": "chat",
+          "description": "A mid-size Qwen2.5, instruction-tuned for following prompts and chat. A good balance of capability and size.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct",
           "variants": [
             "Qwen2.5-3B-Instruct-q4f16_1-MLC",
@@ -664,6 +713,7 @@
           "name": "Qwen2.5 7B Instruct",
           "parameterCount": "7B",
           "task": "chat",
+          "description": "The largest Qwen2.5 here, instruction-tuned for following prompts and chat. Still capable despite being a previous generation.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct",
           "variants": [
             "Qwen2.5-7B-Instruct-q4f16_1-MLC",
@@ -675,6 +725,7 @@
           "name": "Qwen2.5 Coder 0.5B Instruct",
           "parameterCount": "0.5B",
           "task": "code",
+          "description": "The smallest Qwen2.5 Coder, instruction-tuned for programming help and code completion. Very light, but limited.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct",
           "variants": [
             "Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC",
@@ -688,6 +739,7 @@
           "name": "Qwen2.5 Coder 1.5B Instruct",
           "parameterCount": "1.5B",
           "task": "code",
+          "description": "A small Qwen2.5 Coder, instruction-tuned for programming help and code completion. Capable for its size.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct",
           "variants": [
             "Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC",
@@ -699,6 +751,7 @@
           "name": "Qwen2.5 Coder 3B Instruct",
           "parameterCount": "3B",
           "task": "code",
+          "description": "A mid-size Qwen2.5 Coder, instruction-tuned for programming help and code completion. A good balance of capability and size.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct",
           "variants": [
             "Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC",
@@ -710,6 +763,7 @@
           "name": "Qwen2.5 Coder 7B Instruct",
           "parameterCount": "7B",
           "task": "code",
+          "description": "The largest Qwen2.5 Coder here, instruction-tuned for programming help and code completion. The most capable coder of the group.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct",
           "variants": [
             "Qwen2.5-Coder-7B-Instruct-q4f16_1-MLC",
@@ -721,6 +775,7 @@
           "name": "Qwen2.5 Math 1.5B Instruct",
           "parameterCount": "1.5B",
           "task": "math",
+          "description": "A math-focused Qwen2.5, instruction-tuned for solving math problems step by step.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen2.5-Math-1.5B-Instruct",
           "variants": [
             "Qwen2.5-Math-1.5B-Instruct-q4f16_1-MLC",
@@ -732,6 +787,7 @@
           "name": "Qwen2 0.5B Instruct",
           "parameterCount": "0.5B",
           "task": "chat",
+          "description": "The smallest Qwen2, instruction-tuned for chat and prompts. Very light, but largely superseded by newer Qwen versions.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen2-0.5B-Instruct",
           "variants": [
             "Qwen2-0.5B-Instruct-q4f16_1-MLC",
@@ -744,6 +800,7 @@
           "name": "Qwen2 1.5B Instruct",
           "parameterCount": "1.5B",
           "task": "chat",
+          "description": "A small Qwen2, instruction-tuned for chat and prompts. Largely superseded by Qwen2.5 and Qwen3.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen2-1.5B-Instruct",
           "variants": [
             "Qwen2-1.5B-Instruct-q4f16_1-MLC",
@@ -755,6 +812,7 @@
           "name": "Qwen2 7B Instruct",
           "parameterCount": "7B",
           "task": "chat",
+          "description": "The largest Qwen2 here, instruction-tuned for chat and prompts. Older, but still capable at 7B.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen2-7B-Instruct",
           "variants": [
             "Qwen2-7B-Instruct-q4f16_1-MLC",
@@ -766,6 +824,7 @@
           "name": "Qwen2 Math 1.5B Instruct",
           "parameterCount": "1.5B",
           "task": "math",
+          "description": "A small math-focused Qwen2, instruction-tuned for math problems. Superseded by Qwen2.5 Math.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen2-Math-1.5B-Instruct",
           "variants": [
             "Qwen2-Math-1.5B-Instruct-q4f16_1-MLC",
@@ -777,6 +836,7 @@
           "name": "Qwen2 Math 7B Instruct",
           "parameterCount": "7B",
           "task": "math",
+          "description": "The larger math-focused Qwen2, instruction-tuned for math problems. Superseded by Qwen2.5 Math, but more capable than the 1.5B.",
           "modelCardUrl": "https://huggingface.co/Qwen/Qwen2-Math-7B-Instruct",
           "variants": [
             "Qwen2-Math-7B-Instruct-q4f16_1-MLC",
@@ -798,6 +858,7 @@
           "name": "StableLM 2 Zephyr 1.6B",
           "parameterCount": "1.6B",
           "task": "chat",
+          "description": "A small model from Stability AI's StableLM 2 series, made for casual conversation; \"Zephyr\" denotes being tuned for chat.",
           "modelCardUrl": "https://huggingface.co/stabilityai/stablelm-2-zephyr-1_6b",
           "variants": [
             "stablelm-2-zephyr-1_6b-q4f16_1-MLC",
@@ -821,6 +882,7 @@
           "name": "RedPajama INCITE Chat 3B v1",
           "parameterCount": "3B",
           "task": "chat",
+          "description": "An open 3B model from the RedPajama INCITE project, tuned for chat. Research-oriented and conversational.",
           "modelCardUrl": "https://huggingface.co/togethercomputer/RedPajama-INCITE-Chat-3B-v1",
           "variants": [
             "RedPajama-INCITE-Chat-3B-v1-q4f16_1-MLC",
@@ -836,7 +898,7 @@
       "name": "TinyLlama",
       "creator": "TinyLlama contributors",
       "icon": "/tinyllama.svg",
-      "description": "A compact, community-developed Llama-based model series designed to make local inference accessible. Chat variants are tuned for dialogue.",
+      "description": "A compact, community-developed Llama-based model series. Chat variants are tuned for dialogue.",
       "modelCardUrl": "https://huggingface.co/models?search=TinyLlama&author=TinyLlama",
       "models": [
         {
@@ -844,6 +906,7 @@
           "name": "TinyLlama 1.1B Chat v1.0",
           "parameterCount": "1.1B",
           "task": "chat",
+          "description": "A tiny community-built Llama-based model tuned for chat. Very light, with limited knowledge; v1.0 is the newer release.",
           "modelCardUrl": "https://huggingface.co/TinyLlama/TinyLlama-1.1B-Chat-v1.0",
           "variants": [
             "TinyLlama-1.1B-Chat-v1.0-q4f16_1-MLC",
@@ -857,6 +920,7 @@
           "name": "TinyLlama 1.1B Chat v0.4",
           "parameterCount": "1.1B",
           "task": "chat",
+          "description": "A tiny community-built Llama-based model tuned for chat. v0.4 is an older release than v1.0.",
           "modelCardUrl": "https://huggingface.co/TinyLlama/TinyLlama-1.1B-Chat-v0.4",
           "variants": [
             "TinyLlama-1.1B-Chat-v0.4-q4f16_1-MLC",
@@ -908,7 +972,7 @@
         "id": "minicpm5-2b",
         "name": "MiniCPM5 2B",
         "creator": "OpenBMB",
-        "description": "A compact conversational language model designed for on-device use.",
+        "description": "A compact conversational model from OpenBMB, tuned for chat in a small size.",
         "parameterCount": "2B",
         "task": "chat",
         "modelCardUrl": "https://huggingface.co/openbmb/MiniCPM5-2B",
@@ -921,7 +985,7 @@
         "id": "lfm2.5-1.2b-instruct",
         "name": "LFM2.5 1.2B Instruct",
         "creator": "Liquid AI",
-        "description": "An instruction-tuned compact language model from Liquid AI's LFM family, designed for on-device use.",
+        "description": "An instruction-tuned compact model from Liquid AI's LFM family, tuned for following prompts and chat.",
         "parameterCount": "1.2B",
         "task": "chat",
         "modelCardUrl": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct",
@@ -934,7 +998,7 @@
         "id": "lfm2.5-350m",
         "name": "LFM2.5 350M",
         "creator": "Liquid AI",
-        "description": "A general-purpose instruction-tuned text model from Liquid AI's LFM family, designed for on-device use.",
+        "description": "A very small general-purpose instruction-tuned model from Liquid AI's LFM family.",
         "parameterCount": "350M",
         "task": "chat",
         "modelCardUrl": "https://huggingface.co/LiquidAI/LFM2.5-350M",
