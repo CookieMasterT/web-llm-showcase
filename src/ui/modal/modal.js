@@ -1,10 +1,7 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-let dialogEl = null;
-let headerEl = null;
-let titleEl = null;
-let bodyEl = null;
-let currentOptions = null;
+const modalStack = [];
+let titleIdCounter = 0;
 
 function createCloseIcon() {
   const svg = document.createElementNS(SVG_NS, "svg");
@@ -27,24 +24,19 @@ function createCloseIcon() {
   return svg;
 }
 
-function ensureDialogElement() {
-  if (dialogEl && document.body.contains(dialogEl)) {
-    return dialogEl;
-  }
-
-  dialogEl = document.createElement("dialog");
-  dialogEl.id = "ui-modal";
+function createDialogElement() {
+  const dialogEl = document.createElement("dialog");
   dialogEl.className = "ui-modal";
   dialogEl.setAttribute("aria-modal", "true");
 
   const surface = document.createElement("div");
   surface.className = "ui-modal-surface";
 
-  headerEl = document.createElement("header");
+  const headerEl = document.createElement("header");
   headerEl.className = "ui-modal-header";
 
-  titleEl = document.createElement("h2");
-  titleEl.id = "ui-modal-title";
+  const titleEl = document.createElement("h2");
+  titleEl.id = `ui-modal-title-${++titleIdCounter}`;
   titleEl.className = "ui-modal-title";
 
   const closeBtn = document.createElement("button");
@@ -52,102 +44,150 @@ function ensureDialogElement() {
   closeBtn.className = "ui-modal-close";
   closeBtn.setAttribute("aria-label", "Close dialog");
   closeBtn.appendChild(createCloseIcon());
-  closeBtn.addEventListener("click", () => {
-    closeModal();
-  });
 
-  bodyEl = document.createElement("div");
+  const bodyEl = document.createElement("div");
   bodyEl.className = "ui-modal-body";
 
   headerEl.append(titleEl, closeBtn);
   surface.append(headerEl, bodyEl);
   dialogEl.appendChild(surface);
 
-  dialogEl.addEventListener("click", (event) => {
-    if (
-      event.target === dialogEl &&
-      currentOptions?.closeOnBackdrop !== false
-    ) {
-      closeModal();
-    }
-  });
-
-  dialogEl.addEventListener("close", () => {
-    const onClose = currentOptions?.onClose;
-    currentOptions = null;
-    if (typeof onClose === "function") {
-      onClose();
-    }
-  });
-
-  document.body.appendChild(dialogEl);
-  return dialogEl;
+  return { dialogEl, headerEl, titleEl, bodyEl, closeBtn };
 }
 
 /**
- * Initializes the shared modal dialog container.
+ * Initializes the modal system.
+ * Dialogs are created on demand; this is a no-op retained for API compatibility.
  */
 export function initModal() {
   if (typeof document === "undefined") return;
-  ensureDialogElement();
 }
 
 /**
- * Opens the modal dialog with the given title and HTML markup.
+ * Marks every modal except the bottom-most one as stacked, so only the
+ * first modal dims the backdrop instead of each stacked modal darkening
+ * the background further.
+ */
+function updateStackedStates() {
+  modalStack.forEach((entry, index) => {
+    entry.dialogEl.classList.toggle("ui-modal--stacked", index > 0);
+  });
+}
+
+/**
+ * Opens a modal dialog with the given title and HTML markup.
+ * Modals stack: opening a new modal while one is already open places it
+ * on top, and closing it returns to the previous modal. Only the
+ * bottom-most modal dims the backdrop.
  *
  * @param {object} options
  * @param {string} [options.title] - Optional heading text for the dialog.
  * @param {string} [options.html=""] - HTML markup to render inside the dialog.
  * @param {boolean} [options.closeOnBackdrop=true] - Whether clicking the dimmed backdrop closes the dialog.
  * @param {() => void} [options.onClose] - Callback invoked after the dialog closes.
+ * @param {string} [options.variant] - Optional style variant, applied as a `ui-modal--<variant>` class (e.g. "warning").
  * @returns {{ close: () => void }}
  */
 export function openModal(options = {}) {
-  const dialog = ensureDialogElement();
-  const { title = "", html = "", closeOnBackdrop = true, onClose } = options;
+  const {
+    title = "",
+    html = "",
+    closeOnBackdrop = true,
+    onClose,
+    variant,
+  } = options;
 
-  if (dialog.open) {
-    dialog.close();
+  const { dialogEl, headerEl, titleEl, bodyEl, closeBtn } =
+    createDialogElement();
+
+  if (variant) {
+    dialogEl.classList.add(`ui-modal--${variant}`);
   }
 
-  currentOptions = { closeOnBackdrop, onClose };
+  const entry = {
+    dialogEl,
+    options: { closeOnBackdrop, onClose },
+  };
 
   const trimmedTitle = typeof title === "string" ? title.trim() : "";
   if (trimmedTitle) {
     titleEl.textContent = trimmedTitle;
     titleEl.hidden = false;
     headerEl.classList.remove("ui-modal-header--untitled");
-    dialog.setAttribute("aria-labelledby", titleEl.id);
-    dialog.removeAttribute("aria-label");
+    dialogEl.setAttribute("aria-labelledby", titleEl.id);
+    dialogEl.removeAttribute("aria-label");
   } else {
     titleEl.textContent = "";
     titleEl.hidden = true;
     headerEl.classList.add("ui-modal-header--untitled");
-    dialog.removeAttribute("aria-labelledby");
-    dialog.setAttribute("aria-label", "Information dialog");
+    dialogEl.removeAttribute("aria-labelledby");
+    dialogEl.setAttribute("aria-label", "Information dialog");
   }
 
   bodyEl.innerHTML = html;
 
-  dialog.showModal();
+  closeBtn.addEventListener("click", () => {
+    entry.dialogEl.close();
+  });
 
-  return { close: closeModal };
+  dialogEl.addEventListener("click", (event) => {
+    if (event.target === dialogEl && entry.options?.closeOnBackdrop !== false) {
+      entry.dialogEl.close();
+    }
+  });
+
+  dialogEl.addEventListener("close", () => {
+    const index = modalStack.indexOf(entry);
+    if (index !== -1) {
+      modalStack.splice(index, 1);
+    }
+    updateStackedStates();
+    const onCloseCallback = entry.options?.onClose;
+    entry.options = null;
+    if (typeof onCloseCallback === "function") {
+      onCloseCallback();
+    }
+    dialogEl.remove();
+  });
+
+  document.body.appendChild(dialogEl);
+  modalStack.push(entry);
+  updateStackedStates();
+  dialogEl.showModal();
+
+  return {
+    close: () => {
+      if (entry.dialogEl.open) {
+        entry.dialogEl.close();
+      }
+    },
+  };
 }
 
 /**
- * Closes the modal dialog if it is currently open.
+ * Closes the top-most modal dialog if any is open.
  */
 export function closeModal() {
-  if (dialogEl?.open) {
-    dialogEl.close();
+  const topEntry = modalStack[modalStack.length - 1];
+  if (topEntry?.dialogEl?.open) {
+    topEntry.dialogEl.close();
   }
 }
 
 /**
- * Returns whether the modal dialog is currently open.
+ * Returns whether any modal dialog is currently open.
  *
  * @returns {boolean}
  */
 export function isModalOpen() {
-  return Boolean(dialogEl?.open);
+  return modalStack.length > 0;
+}
+
+/**
+ * Returns the number of modals currently in the stack.
+ *
+ * @returns {number}
+ */
+export function getModalStackDepth() {
+  return modalStack.length;
 }

@@ -375,6 +375,7 @@ export function showModelDetails(
     icon.setAttribute("aria-hidden", "true");
     header.append(icon);
   }
+  appendModelStatus(header, model);
   const titleBlock = document.createElement("div");
   const title = document.createElement("h3");
   title.textContent = model.name;
@@ -384,10 +385,6 @@ export function showModelDetails(
   titleBlock.append(title, metadata);
   header.append(titleBlock);
   heading.append(header);
-  const status = document.createElement("div");
-  status.className = "model-detail-status";
-  appendModelStatus(status, model);
-  if (status.childElementCount) heading.append(status);
 
   if (model.description) {
     const description = document.createElement("p");

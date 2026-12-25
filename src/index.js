@@ -14,9 +14,11 @@ import {
   subscribeToWebGPUData,
 } from "./state/webgpuData.js";
 import { initializeStorageData } from "./state/storageData.js";
+import { maybeShowWebGPUWarning } from "./ui/modelSetup/webgpuCapability.js";
 
 // Initialize application modules
 initializeWebGPUData();
+maybeShowWebGPUWarning();
 subscribeToWebGPUData((data) => {
   const status = document.getElementById("sidebar-model-status");
   const indicator = document.querySelector(".connection-indicator");

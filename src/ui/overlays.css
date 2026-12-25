@@ -18,6 +18,45 @@
     background: rgb(0 0 0 / 0.75);
 }
 
+/* Stacked modals must not darken the background again; only the
+   bottom-most modal dims the backdrop. */
+.ui-modal--stacked::backdrop {
+    background: transparent;
+}
+
+/* Warning variant */
+
+.ui-modal--warning {
+    border-color: var(--warning-9);
+}
+
+.ui-modal--warning .ui-modal-title {
+    color: var(--warning-11);
+}
+
+.ui-modal-warning-content {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+}
+
+.ui-modal-warning-icon {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    color: var(--warning-11);
+}
+
+.ui-modal-warning-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.ui-modal-warning-body p {
+    margin: 0;
+}
+
 .ui-modal-surface {
     display: flex;
     flex-direction: column;

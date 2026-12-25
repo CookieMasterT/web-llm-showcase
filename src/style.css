@@ -1457,18 +1457,18 @@ html {
     }
 
     .sidebar {
-        position: relative;
+        position: absolute;
+        inset: 0 auto 0 0;
         z-index: 1;
         display: flex;
         width: 224px;
-        flex: 0 0 224px;
         flex-direction: column;
         align-items: stretch;
         gap: var(--space-6);
         padding: var(--space-4) var(--space-3);
         background: var(--gray-2);
         border-right: 1px solid var(--gray-4);
-        transition: width 180ms ease, flex-basis 180ms ease;
+        transition: width 180ms ease;
     }
 
     .sidebar-toggle {
@@ -1529,7 +1529,6 @@ html {
 
     .sidebar.is-collapsed {
         width: 64px;
-        flex-basis: 64px;
         align-items: center;
         padding: var(--space-4) var(--space-2) var(--space-4) var(--space-3);
     }
@@ -1725,6 +1724,7 @@ html {
     }
 
     .workspace {
+        margin-left: 64px;
         padding: var(--space-8);
         background: var(--gray-1);
     }
@@ -2183,6 +2183,12 @@ html {
         min-width: 100px;
     }
 
+    /* Reset the base .model-card-link margins (margin-top: auto pushes the
+       link out of the footer's center alignment). */
+    .model-card-footer .model-card-link {
+        margin: 0;
+    }
+
     .model-status {
         display: inline-flex;
         align-items: center;
@@ -2292,7 +2298,7 @@ html {
 
     .model-detail-header {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         gap: var(--space-3);
     }
 
@@ -2305,6 +2311,10 @@ html {
 
     .model-detail-header > div:first-of-type {
         min-width: 0;
+    }
+
+    .model-detail-header > .model-status {
+        margin-right: auto;
     }
 
     .model-detail-heading h3 {
@@ -2321,12 +2331,6 @@ html {
         color: var(--gray-10);
         font-size: var(--font-body);
         line-height: 1.5;
-    }
-
-    .model-detail-status {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-2);
     }
 
     .model-detail-description {
@@ -2551,6 +2555,10 @@ html {
         color: var(--success-11);
     }
 
+    .download-step.loading-step.is-complete .loading-step-state {
+        color: #4a9ee8;
+    }
+
     .loading-step-meta {
         display: grid;
         gap: var(--space-1);
@@ -2617,10 +2625,12 @@ html {
 
     @media (max-width: 720px) {
         .sidebar:not(.is-collapsed) {
-            position: absolute;
-            inset: 0 auto 0 0;
             width: min(224px, calc(100vw - 64px));
-            flex-basis: min(224px, calc(100vw - 64px));
+        }
+
+        .model-detail-header {
+            flex-direction: row;
+            flex-wrap: wrap;
         }
 
         .workspace {

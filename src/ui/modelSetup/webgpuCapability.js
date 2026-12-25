@@ -1,14 +1,61 @@
 import { subscribeToWebGPUData } from "../../state/webgpuData.js";
 import { openModal } from "../modal/modal.js";
 
-function showWebGPUInfo() {
+export function showWebGPUInfo() {
   openModal({
     title: "About WebGPU",
     html: `
-      <p>WebGPU lets websites use your device's graphics processor to run AI models locally. This showcase requires WebGPU to download or load a model.</p>
-      <p>If WebGPU is unavailable, try a supported browser, you can find a list of supported browsers at the <a href="https://github.com/gpuweb/gpuweb/wiki/Implementation-Status#implementation-status" target="_blank" rel="noopener noreferrer">GPU for the Web Wiki</a>.</p>
-      <p>Check your device's support at <a href="https://webgpureport.org/" target="_blank" rel="noopener noreferrer">WebGPU Report</a>.</p>
+      <p>WebGPU lets websites use your device's graphics processor (the GPU) to run parallel computing tasks, such as rendering graphics or running AI models locally. This showcase requires WebGPU to download or load a model.</p>
+      <p>If WebGPU is unavailable, you might need to switch browsers. WebGPU availability depends on both the browser and the underlying operating system, and it may need to be enabled via a flag or command-line switch.</p>
+      <p>You can find a list of supported browsers at the <a href="https://github.com/gpuweb/gpuweb/wiki/Implementation-Status#implementation-status" target="_blank" rel="noopener noreferrer">GPU for the Web Wiki</a>.</p>
+      <p>You may also check your device's support at <a href="https://webgpureport.org/" target="_blank" rel="noopener noreferrer">WebGPU Report</a>.</p>
     `,
+  });
+}
+
+function showWebGPUUnavailableWarning() {
+  openModal({
+    title: "WebGPU is not available",
+    variant: "warning",
+    html: `
+      <div class="ui-modal-warning-content">
+        <svg class="ui-modal-warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+          <path d="M12 9v4" />
+          <path d="M12 17h.01" />
+        </svg>
+        <div class="ui-modal-warning-body">
+          <p class="ui-modal-text"><strong>Warning:</strong> This browser does not support WebGPU, so you will not be able to run web-side inference inside this browser.</p>
+          <p class="ui-modal-text">WebGPU is required to download and run AI models locally on your device.</p>
+          <p class="ui-modal-text">Not sure what this means? <button id="webgpu-warning-more-info" class="webgpu-info-link" type="button">Read more about WebGPU</button></p>
+        </div>
+      </div>
+    `,
+  });
+
+  const moreInfoBtn = document.getElementById("webgpu-warning-more-info");
+  if (moreInfoBtn) {
+    moreInfoBtn.addEventListener("click", showWebGPUInfo);
+  }
+}
+
+/**
+ * Shows a warning modal on each page load when WebGPU is unavailable.
+ * The warning's "More info" link opens the WebGPU info modal on top of
+ * the stack, so closing it returns to the warning.
+ */
+export function maybeShowWebGPUWarning() {
+  let unsubscribe = null;
+  let settled = false;
+  unsubscribe = subscribeToWebGPUData((data) => {
+    if (settled) return;
+    const { canRun } = data.webgpu;
+    if (canRun === null) return; // Still checking
+    settled = true;
+    if (unsubscribe) unsubscribe();
+    if (canRun === false) {
+      showWebGPUUnavailableWarning();
+    }
   });
 }
 

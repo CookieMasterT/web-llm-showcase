@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { computeTooltipPosition } from "../src/ui/tooltip/tooltip.js";
 import { normalizeNotificationOptions } from "../src/ui/notification/notification.js";
-import { isModalOpen } from "../src/ui/modal/modal.js";
+import {
+  isModalOpen,
+  closeModal,
+  getModalStackDepth,
+} from "../src/ui/modal/modal.js";
 
 test("computeTooltipPosition places tooltip below and right of cursor when space allows", () => {
   const pos = computeTooltipPosition(100, 100, 120, 32, 1024, 768);
@@ -57,4 +61,12 @@ test("normalizeNotificationOptions applies defaults and preserves per-notificati
 
 test("isModalOpen returns false when no modal has been opened", () => {
   assert.equal(isModalOpen(), false);
+});
+
+test("getModalStackDepth returns 0 when no modal has been opened", () => {
+  assert.equal(getModalStackDepth(), 0);
+});
+
+test("closeModal does not throw when no modal is open", () => {
+  assert.doesNotThrow(() => closeModal());
 });
