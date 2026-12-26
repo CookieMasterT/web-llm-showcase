@@ -68,6 +68,25 @@ cds-link.model-detail-link img {
 
 /* --- Component host layout ---------------------------------------------- */
 
+/* Button labels stay on one line. Carbon lets the label inherit
+   white-space: normal, so a flex layout that gives the text *just barely*
+   enough room wraps it in some browser versions (Firefox Nightly) but not
+   others (Firefox stable) — the same button renders differently. Action
+   labels are short; let the button grow instead of wrapping the text.
+   Set on the host (inherits into the shadow tree and light-DOM spans) and
+   on the inner button via ::part (inherits into slotted content). */
+cds-button {
+  white-space: nowrap;
+}
+
+cds-button::part(button) {
+  white-space: nowrap;
+}
+
+cds-link{
+  text-wrap: nowrap;
+}
+
 /* Full-width primary actions in the model download panel, with the label
    centered (Carbon defaults to space-between when an icon slot exists). */
 #download,
