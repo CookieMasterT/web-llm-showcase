@@ -75,7 +75,7 @@
 #chat-view h2,
 #chat-view h3,
 #chat-view p {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 #chat-view .chat-model-name {
@@ -328,13 +328,6 @@
   outline-offset: 2px;
 }
 
-#chat-view #speed-value {
-  min-width: 8ch;
-  color: var(--accent-11);
-  font-size: var(--font-small);
-  text-align: right;
-}
-
 #chat-view .chat-main-layout {
   position: relative;
   display: grid;
@@ -451,7 +444,7 @@
   border-radius: 0;
   font-size: var(--font-large);
   line-height: var(--chat-line-height);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 #chat-view .message-container.user .message {
@@ -1337,10 +1330,6 @@
 
   #chat-view .slider-container > span {
     display: none;
-  }
-
-  #chat-view #speed-value {
-    min-width: 6ch;
   }
 
   #chat-view .chat-view-picker legend {

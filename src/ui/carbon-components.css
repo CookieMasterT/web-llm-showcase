@@ -16,7 +16,6 @@
 
 cds-button.home-action,
 #clear-model-filters,
-#webgpu-info,
 #download,
 #proceed-to-chat,
 #chat-view #send {
@@ -69,7 +68,8 @@ cds-link.model-detail-link img {
 
 /* --- Component host layout ---------------------------------------------- */
 
-/* Full-width primary actions in the model download panel. */
+/* Full-width primary actions in the model download panel, with the label
+   centered (Carbon defaults to space-between when an icon slot exists). */
 #download,
 #proceed-to-chat {
   display: block;
@@ -79,6 +79,10 @@ cds-link.model-detail-link img {
 #download::part(button),
 #proceed-to-chat::part(button) {
   width: 100%;
+  justify-content: center;
+  /* These buttons have no icon slot content; drop Carbon's asymmetric
+     icon-reservation padding so the label centers exactly. */
+  padding-inline: var(--cds-spacing-05);
 }
 
 /* Fluid search and select controls. */
@@ -104,6 +108,16 @@ cds-link.model-detail-link img {
   white-space: normal;
 }
 
+/* Carbon centers the magnifier icon on the whole host (inset-block-start:
+   50%). With the label visible above the field the host is taller than the
+   input, which pushed the icon up out of the searchbar; anchor it to the
+   bottom-aligned input instead, using Carbon's own field-height token. */
+#model-search::part(search-icon) {
+  inset-block-start: auto;
+  inset-block-end: calc((var(--cds-layout-size-height-local) - 1rem) / 2);
+  transform: none;
+}
+
 .filter-controls cds-select {
   display: block;
   flex: 1 1 150px;
@@ -115,12 +129,21 @@ cds-link.model-detail-link img {
   width: 100%;
 }
 
-/* Model card links are cds-link hosts with a slotted icon. */
+/* Model card links are cds-link hosts with a slotted icon. The icon and
+   label are slotted into the shadow anchor, so the icon-text gap must be
+   set on the anchor itself via ::part (host-level gap does not reach
+   slotted content). */
+cds-link::part(link) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 cds-link.model-card-link,
 cds-link.model-detail-link {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  width: fit-content;
   min-height: 44px;
   margin: 0;
   padding: var(--space-2) var(--space-3);
@@ -138,9 +161,24 @@ cds-link.model-detail-link img {
   height: 16px;
 }
 
-/* Status tags inside model cards and the detail header. */
+/* Status tags inside model cards and the detail header. The card badge is
+   purely informational: let clicks and hover pass through to the card's
+   select button underneath it. */
 .model-detail-header cds-tag {
   margin-right: auto;
+}
+
+.model-card-select cds-tag {
+  pointer-events: none;
+}
+
+/* The WebGPU "More info" action opens the info modal; it is styled as a
+   link (cds-link), not a button. */
+#webgpu-info {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
 }
 
 /* Carbon layering model: fields on a layer-01 surface (the settings drawer
@@ -156,7 +194,7 @@ cds-link.model-detail-link img {
   --cds-field-hover: var(--cds-field-hover-02);
 }
 
-/* Chat topbar: the settings toggle is a cds-icon-button now, so the grid
+/* Chat topbar: the settings toggle is a cds-button now, so the grid
    placement rules that targeted its old class are re-declared here. */
 #chat-view .chat-topbar > #settings-toggle {
   grid-column: 4;
@@ -172,15 +210,6 @@ cds-link.model-detail-link img {
   /* Do not set display here: Carbon's :host rule makes the switcher a flex
      row, and an outer display override beats it (items stacked vertically). */
   max-width: 100%;
-}
-
-/* cds-icon-button's shadow styles never size slotted icons (the button's
-   icon rules are scoped to :host(cds-button)), so size them from the light
-   DOM; the icon-only button centers them via its own flex rules. */
-cds-icon-button svg[slot='icon'] {
-  display: block;
-  width: 20px;
-  height: 20px;
 }
 
 /* Sidebar theme toggle sits at the bottom, where the model status footer

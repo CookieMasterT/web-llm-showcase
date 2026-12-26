@@ -75,13 +75,12 @@ export async function streamingGenerating(
       // Check if the model stopped using its configured stop condition.
       const isNaturallyStopped = choice.finish_reason === "stop";
 
-      // Apply speed delay (slider value represents delay in ms)
+      // Apply the per-token delay (the slider value is the delay in ms).
       const speedValue = Number.parseInt(
-        document.getElementById("speed-slider")?.value ?? "1000",
+        document.getElementById("speed-slider")?.value ?? "0",
         10,
       );
-      const speedDelay =
-        1000 - (Number.isFinite(speedValue) ? speedValue : 1000);
+      const speedDelay = Number.isFinite(speedValue) ? speedValue : 0;
       if (speedDelay > 0 && !state.isStopped && !isNaturallyStopped) {
         await new Promise((resolve) => setTimeout(resolve, speedDelay));
       }

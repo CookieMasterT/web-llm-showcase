@@ -247,6 +247,7 @@ export function makeModelCard(model, { onSelect } = {}) {
   const card = document.createElement("article");
   card.className = "model-choice-card";
   card.setAttribute("role", "listitem");
+  card.dataset.modelId = model.id;
   if (setupViewState.currentModel?.id === model.id) {
     card.classList.add("selected-model-card");
   }
@@ -299,18 +300,40 @@ export function makeModelCard(model, { onSelect } = {}) {
   main.append(info);
   appendModelStatus(main, model);
 
-  const link = makeExternalLink(model.modelCardUrl, "Model card");
-  if (link) {
-    main.append(link);
-  }
-
   selectButton.append(main);
   if (onSelect) {
     selectButton.addEventListener("click", () => onSelect(model));
   }
   card.append(selectButton);
 
+  // The model card link lives in a footer row below the select button: inside
+  // the button it would be nested interactive content and would starve the
+  // title/metadata of horizontal space on narrow screens.
+  const link = makeExternalLink(model.modelCardUrl, "Model card");
+  if (link) {
+    const footer = document.createElement("div");
+    footer.className = "model-card-footer";
+    footer.append(link);
+    card.append(footer);
+  }
+
   return card;
+}
+
+/**
+ * Moves the selected-card highlight to the model currently shown in the
+ * details panel. makeModelCard applies the class at render time; this keeps
+ * existing cards in sync when the selection changes without a re-render.
+ */
+export function syncSelectedCard() {
+  const selectedId = setupViewState.currentModel?.id ?? null;
+  for (const card of document.querySelectorAll(".model-choice-card")) {
+    const isSelected = card.dataset.modelId === selectedId;
+    card.classList.toggle("selected-model-card", isSelected);
+    card
+      .querySelector(".model-card-select")
+      ?.setAttribute("aria-pressed", String(isSelected));
+  }
 }
 
 export function makeEmptyMessage(message) {

@@ -21,6 +21,7 @@ import {
   saveRecentModel,
   setupCacheState,
   setupViewState,
+  syncSelectedCard,
 } from "./shared.js";
 
 const CACHE_CHECK_CONCURRENCY = 8;
@@ -353,6 +354,7 @@ export function showModelDetails(
   { focusDetails = false, updateDownloadButtonState } = {},
 ) {
   setupViewState.currentModel = model;
+  syncSelectedCard();
   const detailsPanel = document.getElementById("model-details");
   detailsPanel.classList.add("has-selection");
   detailsPanel.closest(".model-browser-layout").classList.add("has-selection");
@@ -408,17 +410,18 @@ export function showModelDetails(
   );
   if (modelLink) heading.append(modelLink);
 
-  const technicalDetails = document.createElement("details");
+  const technicalDetails = document.createElement("cds-accordion");
   technicalDetails.className = "variant-technical-details";
-  const technicalSummary = document.createElement("summary");
-  technicalSummary.textContent = "Technical model IDs";
+  const technicalItem = document.createElement("cds-accordion-item");
+  technicalItem.setAttribute("title", "Technical model IDs");
   const technicalList = document.createElement("ul");
   for (const variant of model.variants) {
     const item = document.createElement("li");
     item.textContent = variant;
     technicalList.append(item);
   }
-  technicalDetails.append(technicalSummary, technicalList);
+  technicalItem.append(technicalList);
+  technicalDetails.append(technicalItem);
   heading.append(technicalDetails);
   content.append(heading);
 

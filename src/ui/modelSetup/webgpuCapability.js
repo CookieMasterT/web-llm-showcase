@@ -7,8 +7,8 @@ export function showWebGPUInfo() {
     html: `
       <p>WebGPU lets websites use your device's graphics processor (the GPU) to run parallel computing tasks, such as rendering graphics or running AI models locally. This showcase requires WebGPU to download or load a model.</p>
       <p>If WebGPU is unavailable, you might need to switch browsers. WebGPU availability depends on both the browser and the underlying operating system, and it may need to be enabled via a flag or command-line switch.</p>
-      <p>You can find a list of supported browsers at the <a href="https://github.com/gpuweb/gpuweb/wiki/Implementation-Status#implementation-status" target="_blank" rel="noopener noreferrer">GPU for the Web Wiki</a>.</p>
-      <p>You may also check your device's support at <a href="https://webgpureport.org/" target="_blank" rel="noopener noreferrer">WebGPU Report</a>.</p>
+      <p>You can find a list of supported browsers at the <a href="https://github.com/gpuweb/gpuweb/wiki/Implementation-Status#implementation-status" target="_blank" rel="noopener noreferrer"><img src="/icons/external-link.svg" alt="" aria-hidden="true">GPU for the Web Wiki</a>.</p>
+      <p>You may also check your device's support at <a href="https://webgpureport.org/" target="_blank" rel="noopener noreferrer"><img src="/icons/external-link.svg" alt="" aria-hidden="true">WebGPU Report</a>.</p>
     `,
   });
 }
@@ -27,15 +27,18 @@ function showWebGPUUnavailableWarning() {
         <div class="ui-modal-warning-body">
           <p class="ui-modal-text"><strong>Warning:</strong> This browser does not support WebGPU, so you will not be able to run web-side inference inside this browser.</p>
           <p class="ui-modal-text">WebGPU is required to download and run AI models locally on your device.</p>
-          <p class="ui-modal-text">Not sure what this means? <cds-button id="webgpu-warning-more-info" kind="ghost" type="button">Read more about WebGPU</cds-button></p>
+          <p class="ui-modal-text">Not sure what this means? <cds-link id="webgpu-warning-more-info" href="#">Read more about WebGPU</cds-link></p>
         </div>
       </div>
     `,
   });
 
-  const moreInfoBtn = document.getElementById("webgpu-warning-more-info");
-  if (moreInfoBtn) {
-    moreInfoBtn.addEventListener("click", showWebGPUInfo);
+  const moreInfoLink = document.getElementById("webgpu-warning-more-info");
+  if (moreInfoLink) {
+    moreInfoLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      showWebGPUInfo();
+    });
   }
 }
 
@@ -60,9 +63,10 @@ export function maybeShowWebGPUWarning() {
 }
 
 export function initWebGPUCapability({ updateDownloadButtonState }) {
-  document
-    .getElementById("webgpu-info")
-    .addEventListener("click", showWebGPUInfo);
+  document.getElementById("webgpu-info").addEventListener("click", (event) => {
+    event.preventDefault();
+    showWebGPUInfo();
+  });
   document
     .getElementById("webgpu-download-blocker")
     .addEventListener("click", showWebGPUInfo);

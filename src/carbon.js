@@ -24,7 +24,6 @@ import "@ibm/plex-mono/fonts/split/woff2/IBMPlexMono-Bold.css";
 
 // Components.
 import "@carbon/web-components/es/components/button/button.js";
-import "@carbon/web-components/es/components/icon-button/icon-button.js";
 import "@carbon/web-components/es/components/search/search.js";
 import "@carbon/web-components/es/components/select/select.js";
 import "@carbon/web-components/es/components/select/select-item.js";
@@ -36,3 +35,5 @@ import "@carbon/web-components/es/components/content-switcher/content-switcher-i
 import "@carbon/web-components/es/components/slider/slider.js";
 import "@carbon/web-components/es/components/tag/tag.js";
 import "@carbon/web-components/es/components/link/link.js";
+import "@carbon/web-components/es/components/accordion/accordion.js";
+import "@carbon/web-components/es/components/accordion/accordion-item.js";

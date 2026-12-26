@@ -88,18 +88,10 @@ export function syncGenerationControls() {
   }
 }
 
+// The slider value is the per-token delay in milliseconds (0 = no delay).
 function speedDelayLabel(value) {
-  const delayMs = 1000 - Number(value);
+  const delayMs = Number(value);
   return delayMs === 0 ? "No delay" : `${delayMs} ms`;
-}
-
-function syncSpeedControl() {
-  const slider = getElement("speed-slider");
-  const output = getElement("speed-value");
-  if (!slider) return;
-  const value = Number.parseInt(slider.value, 10);
-  const normalizedValue = Number.isFinite(value) ? value : 1000;
-  if (output) output.textContent = speedDelayLabel(normalizedValue);
 }
 
 // cds-slider's inner thumb (role="slider") gets no accessible name from the
@@ -107,7 +99,7 @@ function syncSpeedControl() {
 function labelSliderThumb(slider) {
   const thumb = slider.shadowRoot?.getElementById("thumb");
   if (thumb && !thumb.getAttribute("aria-label")) {
-    thumb.setAttribute("aria-label", "Generation speed");
+    thumb.setAttribute("aria-label", "Token delay");
   }
 }
 
@@ -151,9 +143,7 @@ export function initControls({ onReset } = {}) {
   if (slider) {
     // Format the thumb's aria-valuetext and hover tooltip as a delay.
     slider.formatLabel = (value) => speedDelayLabel(value);
-    slider.addEventListener("cds-slider-changed", syncSpeedControl);
     slider.updateComplete?.then(() => labelSliderThumb(slider));
   }
-  syncSpeedControl();
   syncGenerationControls();
 }
