@@ -27,7 +27,6 @@ function createCloseIcon() {
 function createDialogElement() {
   const dialogEl = document.createElement("dialog");
   dialogEl.className = "ui-modal";
-  dialogEl.setAttribute("aria-modal", "true");
 
   const surface = document.createElement("div");
   surface.className = "ui-modal-surface";
@@ -126,15 +125,40 @@ export function openModal(options = {}) {
 
   bodyEl.innerHTML = html;
 
+  // Use native closedby for light-dismiss where supported; fall back to
+  // pointer-position detection for browsers without closedby support.
+  if (closeOnBackdrop !== false) {
+    dialogEl.setAttribute("closedby", "any");
+  }
+
   closeBtn.addEventListener("click", () => {
     entry.dialogEl.close();
   });
 
-  dialogEl.addEventListener("click", (event) => {
-    if (event.target === dialogEl && entry.options?.closeOnBackdrop !== false) {
-      entry.dialogEl.close();
-    }
-  });
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    const isOutside = (event, dialog) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
+    };
+    let pressedOutside = false;
+    dialogEl.addEventListener("pointerdown", (event) => {
+      pressedOutside = isOutside(event, dialogEl);
+    });
+    dialogEl.addEventListener("pointerup", (event) => {
+      if (
+        pressedOutside &&
+        isOutside(event, dialogEl) &&
+        entry.options?.closeOnBackdrop !== false
+      ) {
+        entry.dialogEl.close();
+      }
+    });
+  }
 
   dialogEl.addEventListener("close", () => {
     const index = modalStack.indexOf(entry);

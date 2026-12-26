@@ -12,10 +12,15 @@
     max-height: calc(100dvh - var(--space-8));
     overflow: hidden;
     box-shadow: 0 16px 48px rgb(0 0 0 / 0.6);
+    /* eslint-disable-next-line css/use-baseline -- Progressive enhancement; prevents background scroll chaining. */
+    overscroll-behavior: contain;
 }
 
 .ui-modal::backdrop {
     background: rgb(0 0 0 / 0.75);
+    overflow: hidden;
+    /* eslint-disable-next-line css/use-baseline -- Progressive enhancement; prevents background scroll chaining. */
+    overscroll-behavior: contain;
 }
 
 /* Stacked modals must not darken the background again; only the

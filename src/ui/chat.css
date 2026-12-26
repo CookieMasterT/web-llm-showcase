@@ -662,7 +662,10 @@
   min-height: var(--chat-control-target);
   max-height: var(--chat-input-max-height);
   padding: var(--space-2) var(--space-1);
-  /* eslint-disable-next-line css/use-baseline -- The composer grows through its scripted height instead. */
+  /* eslint-disable-next-line css/use-baseline -- Progressive enhancement; JS fallback handles older browsers. */
+  field-sizing: content;
+  height: auto;
+  /* eslint-disable-next-line css/use-baseline -- Auto-growing composer must not be manually resizable. */
   resize: none;
   color: var(--gray-12);
   background: transparent;
@@ -754,7 +757,7 @@
 #probabilities-panel[hidden],
 #chat-view .chat-empty-state[hidden],
 #chat-view .legacy-token-diagnostics[hidden],
-#chat-view .settings-lock-message[hidden] {
+#generation-settings .settings-warning[hidden] {
   display: none;
 }
 
@@ -907,6 +910,8 @@
   margin: 0;
   padding: 0;
   overflow: hidden;
+  /* eslint-disable-next-line css/use-baseline -- Progressive enhancement; prevents background scroll chaining. */
+  overscroll-behavior: contain;
   color: var(--gray-12);
   background: var(--gray-2);
   border: 0;
@@ -916,6 +921,9 @@
 
 #generation-settings::backdrop {
   background: var(--chat-backdrop);
+  overflow: hidden;
+  /* eslint-disable-next-line css/use-baseline -- Progressive enhancement; prevents background scroll chaining. */
+  overscroll-behavior: contain;
 }
 
 #generation-settings .settings-surface {
@@ -1087,8 +1095,7 @@
   cursor: not-allowed;
 }
 
-#generation-settings .settings-warning,
-#generation-settings .settings-lock-message {
+#generation-settings .settings-warning {
   margin: 0;
   padding: var(--space-3);
   color: var(--warning-11);

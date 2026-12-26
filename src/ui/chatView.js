@@ -14,6 +14,7 @@ const GENERATING_TEXT = "Generating…";
 const INPUT_PLACEHOLDER = "Write a prompt…";
 const MAX_INPUT_HEIGHT = 160;
 const SCROLL_THRESHOLD_PX = 120;
+const SUPPORTS_FIELD_SIZING = CSS.supports("field-sizing", "content");
 
 function getMessagesContainer() {
   return document.getElementById("chat-messages");
@@ -162,6 +163,7 @@ export function updateTokenCount(usage) {
 }
 
 function resizeInput() {
+  if (SUPPORTS_FIELD_SIZING) return;
   const input = document.getElementById("user-input");
   if (!input) return;
   input.style.height = "auto";
@@ -189,7 +191,7 @@ export function resetChat() {
     userInput.value = "";
     userInput.placeholder = INPUT_PLACEHOLDER;
     userInput.removeAttribute("aria-busy");
-    userInput.style.height = "auto";
+    if (!SUPPORTS_FIELD_SIZING) userInput.style.height = "auto";
   }
   refreshSendButton();
   scrollChatToBottom(true);
@@ -212,7 +214,7 @@ export function onMessageSend() {
   refreshSendButton();
 
   userInput.value = "";
-  userInput.style.height = "auto";
+  if (!SUPPORTS_FIELD_SIZING) userInput.style.height = "auto";
   userInput.setAttribute("aria-busy", "true");
   resizeInput();
 

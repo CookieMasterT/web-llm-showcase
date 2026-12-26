@@ -56,7 +56,7 @@ function getPreferredVariant(model) {
     : null;
   if (selectedModel) return selectedModel;
 
-  return [...model.variants].sort((a, b) => {
+  return model.variants.toSorted((a, b) => {
     const cachedDifference =
       Number(cachedVariants.has(b)) - Number(cachedVariants.has(a));
     if (cachedDifference) return cachedDifference;

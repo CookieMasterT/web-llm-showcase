@@ -1,6 +1,6 @@
 export function calculateProbabilities(topLogprobs, finalTemp, finalTopP) {
   // 1. Sort by raw logprob descending
-  const sorted = [...topLogprobs].sort((a, b) => b.logprob - a.logprob);
+  const sorted = topLogprobs.toSorted((a, b) => b.logprob - a.logprob);
 
   // 2. Compute Unnormalized Chance percentages (reconstructed for default temperature T = 1.0)
   // Backend logprobs already have finalTemp applied. To recover default temperature logits,

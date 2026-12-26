@@ -162,6 +162,34 @@ function handleFocusIn(event) {
   const text = target.getAttribute("data-tooltip");
   if (!text?.trim()) return;
 
+  // Only show the tooltip on focus for keyboard users (`:focus-visible`).
+  // Pointer-initiated focus (click) fires focusin between pointerdown and
+  // pointerup; repositioning here would shift the tooltip from its
+  // cursor-based position to an element-based position. On a fast first
+  // click, focusin can fire before pointerover has set activeTarget, so
+  // checking visibility alone is not sufficient.
+  if (!target.matches(":focus-visible")) {
+    // Ensure activeTarget is set so pointermove keeps the tooltip positioned
+    // correctly once pointerover fires.
+    if (activeTarget !== target && target.matches(":hover")) {
+      activeTarget = target;
+      if (!target.hasAttribute("aria-describedby")) {
+        target.setAttribute("aria-describedby", TOOLTIP_ID);
+      }
+    }
+    return;
+  }
+
+  // If the tooltip is already visible for this target (shown via pointer
+  // hover), don't reposition it.
+  if (
+    target === activeTarget &&
+    tooltipEl &&
+    !tooltipEl.classList.contains("hidden")
+  ) {
+    return;
+  }
+
   activeTarget = target;
   if (!target.hasAttribute("aria-describedby")) {
     target.setAttribute("aria-describedby", TOOLTIP_ID);

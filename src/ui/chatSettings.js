@@ -2,16 +2,18 @@ import { messages, state } from "../state/appState.js";
 import { DEFAULT_SYSTEM_PROMPT } from "../config/constants.js";
 import { logger } from "../utils/logger.js";
 
-const LOCK_NOTICE_INTERVAL_MS = 1200;
+const SYSTEM_PROMPT_LOCKED_TOOLTIP =
+  "Locked after the first prompt. Reset the chat to edit it again.";
+const TEMP_WARNING_THRESHOLD = 2;
 
 let settingsDialog = null;
 let settingsToggle = null;
 let systemPromptInput = null;
-let systemPromptLock = null;
+let tempInput = null;
+let tempWarning = null;
 let probabilityCheckbox = null;
 let probabilitiesPanel = null;
 let chatMainLayout = null;
-let lastLockNoticeAt = 0;
 
 function getSystemMessage() {
   return messages.find((message) => message.role === "system");
@@ -38,19 +40,18 @@ export function getCurrentSystemPrompt() {
   );
 }
 
-function notifySystemPromptLocked() {
-  const now = Date.now();
-  if (now - lastLockNoticeAt < LOCK_NOTICE_INTERVAL_MS) return;
-  lastLockNoticeAt = now;
-}
-
-export function setSystemPromptLocked(locked, { notify = false } = {}) {
+export function setSystemPromptLocked(locked) {
   if (!systemPromptInput) return;
   systemPromptInput.readOnly = locked;
   systemPromptInput.setAttribute("aria-disabled", String(locked));
-  systemPromptInput.classList.toggle("is-locked", locked);
-  if (systemPromptLock) systemPromptLock.hidden = !locked;
-  if (locked && notify) notifySystemPromptLocked();
+  if (locked) {
+    systemPromptInput.setAttribute(
+      "data-tooltip",
+      SYSTEM_PROMPT_LOCKED_TOOLTIP,
+    );
+  } else {
+    systemPromptInput.removeAttribute("data-tooltip");
+  }
 }
 
 export function syncSystemPromptLock() {
@@ -83,7 +84,6 @@ export function setProbabilityVisibility(visible) {
 function openSettings() {
   if (!settingsDialog?.open) settingsDialog?.showModal();
   settingsToggle?.setAttribute("aria-expanded", "true");
-  document.getElementById("settings-close")?.focus();
 }
 
 function closeSettings() {
@@ -93,76 +93,66 @@ function closeSettings() {
 function handleSystemPromptInput() {
   if (hasUserPrompt()) {
     systemPromptInput.value = getCurrentSystemPrompt();
-    setSystemPromptLocked(true, { notify: true });
     return;
   }
   ensureSystemMessage().content = systemPromptInput.value;
 }
 
-function handleLockedPromptKeydown(event) {
-  if (!hasUserPrompt()) return;
-  if (event.ctrlKey || event.metaKey || event.altKey) return;
-  const isEditingKey =
-    event.key.length === 1 ||
-    ["Enter", "Backspace", "Delete"].includes(event.key);
-  if (!isEditingKey) return;
-  event.preventDefault();
-  setSystemPromptLocked(true, { notify: true });
-}
-
-function handleLockedPromptBeforeInput(event) {
-  if (!hasUserPrompt()) return;
-  event.preventDefault();
-  setSystemPromptLocked(true, { notify: true });
-}
-
-function handleDialogClick(event) {
-  if (event.target !== settingsDialog) return;
-  const rect = settingsDialog.getBoundingClientRect();
-  const isOutside =
-    event.clientX < rect.left ||
-    event.clientX > rect.right ||
-    event.clientY < rect.top ||
-    event.clientY > rect.bottom;
-  if (isOutside) closeSettings();
+function updateTempWarning() {
+  if (!tempInput || !tempWarning) return;
+  const value = parseFloat(tempInput.value);
+  tempWarning.hidden = !(
+    Number.isFinite(value) && value >= TEMP_WARNING_THRESHOLD
+  );
 }
 
 export function initChatSettings() {
   settingsDialog = document.getElementById("generation-settings");
   settingsToggle = document.getElementById("settings-toggle");
   systemPromptInput = document.getElementById("system-prompt-input");
-  systemPromptLock = document.getElementById("system-prompt-lock");
+  tempInput = document.getElementById("temp-input");
+  tempWarning = document.getElementById("temp-warning");
   probabilityCheckbox = document.getElementById("show-probabilities");
   probabilitiesPanel = document.getElementById("probabilities-panel");
   chatMainLayout = document.getElementById("chat-main-layout");
 
   syncSystemPromptFromMessages();
   setProbabilityVisibility(state.showProbabilities);
+  updateTempWarning();
 
   settingsToggle?.addEventListener("click", openSettings);
   document
     .getElementById("settings-close")
     ?.addEventListener("click", closeSettings);
-  settingsDialog?.addEventListener("click", handleDialogClick);
+
+  // Fallback light-dismiss for browsers without native closedby support.
+  // The dialog has closedby="any" in HTML; this only runs where unsupported.
+  if (settingsDialog && !("closedBy" in HTMLDialogElement.prototype)) {
+    const isOutside = (event) => {
+      const rect = settingsDialog.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
+    };
+    let pressedOutside = false;
+    settingsDialog.addEventListener("pointerdown", (event) => {
+      pressedOutside = isOutside(event);
+    });
+    settingsDialog.addEventListener("pointerup", (event) => {
+      if (pressedOutside && isOutside(event)) closeSettings();
+    });
+  }
+
   settingsDialog?.addEventListener("close", () => {
     settingsToggle?.setAttribute("aria-expanded", "false");
-    settingsToggle?.focus();
   });
 
   systemPromptInput?.addEventListener("input", handleSystemPromptInput);
-  systemPromptInput?.addEventListener("keydown", handleLockedPromptKeydown);
-  systemPromptInput?.addEventListener(
-    "beforeinput",
-    handleLockedPromptBeforeInput,
-  );
-  systemPromptInput?.addEventListener("paste", (event) => {
-    if (!hasUserPrompt()) return;
-    event.preventDefault();
-    setSystemPromptLocked(true, { notify: true });
-  });
-  systemPromptInput?.addEventListener("click", () => {
-    if (hasUserPrompt()) setSystemPromptLocked(true, { notify: true });
-  });
+
+  tempInput?.addEventListener("input", updateTempWarning);
 
   probabilityCheckbox?.addEventListener("change", (event) => {
     setProbabilityVisibility(event.target.checked);

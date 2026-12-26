@@ -113,7 +113,7 @@ export function updateProbabilitiesChart(
 ) {
   const chart = document.getElementById("probabilities-chart");
   if (!chart || chart.closest("[hidden]")) return;
-  chart.innerHTML = "";
+  chart.replaceChildren();
 
   const temp = parseFloat(document.getElementById("temp-input")?.value ?? "1");
   const top_p = parseFloat(document.getElementById("topp-input")?.value ?? "1");
@@ -206,7 +206,7 @@ export function appendChosenTokenVisual(tokenText) {
     display.textContent.includes("No formatting or technical tokens yet") ||
     display.textContent.includes("No special tokens recorded yet")
   ) {
-    display.innerHTML = "";
+    display.replaceChildren();
   }
   const span = document.createElement("span");
   span.classList.add("chosen-token-span");
@@ -227,7 +227,7 @@ export function appendChosenTokenVisual(tokenText) {
 
 export function resetSpecialTokens() {
   document.querySelectorAll(".special-tokens-list").forEach((list) => {
-    list.innerHTML = "";
+    list.replaceChildren();
   });
   updateSpecialTokenCategories();
 }
