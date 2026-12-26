@@ -24,7 +24,9 @@ export function syncGenerationControls() {
 
   if (pauseButton) {
     pauseButton.disabled = !state.isInferring || isStopping;
-    pauseButton.classList.toggle("paused", state.isPaused);
+    // Carbon buttons style from their kind; a filled primary button marks
+    // the paused state (the action becomes "Resume").
+    pauseButton.setAttribute("kind", state.isPaused ? "primary" : "secondary");
     pauseButton.setAttribute("aria-pressed", String(state.isPaused));
     pauseButton.setAttribute(
       "aria-label",
@@ -86,21 +88,27 @@ export function syncGenerationControls() {
   }
 }
 
+function speedDelayLabel(value) {
+  const delayMs = 1000 - Number(value);
+  return delayMs === 0 ? "No delay" : `${delayMs} ms`;
+}
+
 function syncSpeedControl() {
   const slider = getElement("speed-slider");
   const output = getElement("speed-value");
   if (!slider) return;
   const value = Number.parseInt(slider.value, 10);
   const normalizedValue = Number.isFinite(value) ? value : 1000;
-  const delayMs = 1000 - normalizedValue;
-  const label = delayMs === 0 ? "No delay" : `${delayMs} ms`;
-  if (output) output.textContent = label;
-  slider.setAttribute(
-    "aria-valuetext",
-    delayMs === 0
-      ? "No delay between tokens"
-      : `${delayMs} ms delay between tokens`,
-  );
+  if (output) output.textContent = speedDelayLabel(normalizedValue);
+}
+
+// cds-slider's inner thumb (role="slider") gets no accessible name from the
+// host element, so label it explicitly once the shadow root has rendered.
+function labelSliderThumb(slider) {
+  const thumb = slider.shadowRoot?.getElementById("thumb");
+  if (thumb && !thumb.getAttribute("aria-label")) {
+    thumb.setAttribute("aria-label", "Generation speed");
+  }
 }
 
 export function initControls({ onReset } = {}) {
@@ -139,7 +147,13 @@ export function initControls({ onReset } = {}) {
     syncGenerationControls();
   });
 
-  getElement("speed-slider")?.addEventListener("input", syncSpeedControl);
+  const slider = getElement("speed-slider");
+  if (slider) {
+    // Format the thumb's aria-valuetext and hover tooltip as a delay.
+    slider.formatLabel = (value) => speedDelayLabel(value);
+    slider.addEventListener("cds-slider-changed", syncSpeedControl);
+    slider.updateComplete?.then(() => labelSliderThumb(slider));
+  }
   syncSpeedControl();
   syncGenerationControls();
 }

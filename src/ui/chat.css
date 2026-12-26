@@ -531,7 +531,7 @@
   display: block;
   min-width: max-content;
   color: var(--gray-11);
-  font-family: monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: var(--font-body);
   line-height: 1.5;
   white-space: pre;
@@ -542,7 +542,7 @@
   color: var(--accent-11);
   background: var(--gray-3);
   border-radius: var(--radius-control);
-  font-family: monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: var(--font-body);
 }
 
@@ -621,7 +621,7 @@
 
 #chat-view .chat-token-count {
   color: var(--gray-10);
-  font-family: monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: var(--font-small);
   line-height: 1.4;
 }
@@ -861,7 +861,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--gray-11);
-  font-family: monospace;
+  font-family: 'IBM Plex Mono', monospace;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -895,7 +895,7 @@
   flex: none;
   min-width: 7ch;
   color: var(--gray-11);
-  font-family: monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: var(--font-small);
   text-align: right;
 }

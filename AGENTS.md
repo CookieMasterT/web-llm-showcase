@@ -5,6 +5,8 @@
 - Web app (Vite + Vanilla JS) showcasing WebLLM for running small LLMs in the browser.
 - Supports 3 navigation views: setup (model installation), chat (the showcase), and insights (placeholder, will contain an explanation as to what is happening).
 - Includes chat messaging, token/prompt visualizations, and model download/configuration.
+- UI controls are built with Carbon Design System web components (`<cds-*>` elements from `@carbon/web-components`); custom composite UI (sidebar, model cards, chat messages, modals, notifications, tooltips) is styled with Carbon design tokens.
+- Supports light / dark mode via a toggle at the bottom of the sidebar (see `src/ui/theme.js`).
 - Meant for educational purposes, not as a chatbot, therefore AI inteligence itself, or usage convenience are not important, this project is meant to showcase how Generative AI works, and showcase the Inference, all self-contained in a static site, for accessibility.
 
 ## Development & Build Commands
@@ -29,11 +31,14 @@
 - `tests/uiOverlays.test.js`: Unit tests for tooltip viewport positioning, notification option normalization, and modal state helpers.
 - `tests/webgpuData.test.js`: Tests the WebGPU data snapshot for unloaded and loaded model memory estimates.
 - `public/`: Contains local model-series logos and the shared external-link icon.
-- `public/icons/`: Contains local Lucide interface icons and their ISC license for home navigation, search, model status, and device indicators.
+- `public/icons/`: Contains local Lucide interface icons and their ISC license for home navigation, search, model status, and device indicators. Icon strokes use the theme-neutral `#8d8d8d` so they stay visible in both light and dark mode; `sun.svg` / `moon.svg` are the theme-toggle icons.
 
-- `src/index.html`: The main HTML entry point for the application, containing raw HTML and import maps.
-- `src/index.js`: The primary JavaScript entry point; initializes application modules, shared UI overlays, and global error handlers.
-- `src/style.css`: Global styles and CSS rules, including design tokens in `:root`.
+- `src/index.html`: The main HTML entry point for the application, containing raw HTML, Carbon `<cds-*>` components, and import maps. The active color theme lives on `<html data-carbon-theme>` (`"g100"` dark default, `"g10"` light).
+- `src/index.js`: The primary JavaScript entry point; imports `src/carbon.js` first, then initializes application modules, shared UI overlays, the theme toggle, and global error handlers.
+- `src/carbon.js`: Carbon Design System bootstrap. Side-effect imports that register every `<cds-*>` component used by the app, emit the theme tokens (`src/styles/carbon-theme.scss`), and load the IBM Plex fonts. Import it once, before any UI module. Keep its gotchas comment up to date when adding components.
+- `src/styles/carbon-theme.scss`: Emits the Carbon `g100` (dark) theme tokens on `:root` and the `g10` (light) tokens on `:root[data-carbon-theme='g10']`, plus the button/tag/content-switcher component tokens and typography custom properties. Compiled by Vite (sass); do not hand-edit the emitted `--cds-*` values.
+- `src/style.css`: Global styles and CSS rules. The design tokens in `:root` (`--gray-*`, `--accent-*`, `--success-*`, `--warning-*`, `--error-*`) map onto Carbon `--cds-*` variables so all custom UI follows the active theme; `:root[data-carbon-theme='g10']` darkens the support text colors for light-mode contrast. Spacing/radius/font-size tokens are theme-independent.
+- `src/ui/carbon-components.css`: Carbon integration stylesheet, linked last in `index.html`. Resets legacy host-level styling that would wrap `<cds-*>` components in a second box, and lays the component hosts out in the app's layouts (including responsive topbar placement for `#settings-toggle`).
 - `src/config/constants.js`: Application constants and default configuration values, contains the default model, system prompt and available navigation ids.
 - `src/models/model_data.json`: Catalog metadata for the model series and models (names, short per-model descriptions, tasks, variants, model card URLs), plus the recommended models, the variant legend, and `blacklisted_models`, a list of model ids (or variant ids) that are hidden from the catalog, currently the embedding and vision models. Per-model descriptions are 1-3 short lines (75 characters per line), avoid mentioning on-device use, and spell out name keywords (e.g. IT = instruction-tuned, 4K = 4096-token context) so they are web-searchable for non-technical users.
 - `src/services/chatService.js`: A service for chatView.js, handles the async loop for streaming tokens from the model, including usage-only chunks requested with `stream_options.include_usage`.
@@ -42,15 +47,16 @@
 - `src/state/storageData.js`: Exposes origin storage estimates, downloaded WebLLM model counts and cache size measurements through module exports and `window.storageData`.
 - `src/state/webgpuData.js`: Exposes WebGPU availability, adapter capabilities, device memory information, and the loaded model's WebLLM VRAM requirement estimate through module exports and `window.webgpuData`.
 - `src/ui/chatView.js`: Renders the full-height conversation, right-aligned user frames, unboxed Markdown assistant responses, the message composer, real WebLLM usage totals, model metadata, and inference error/status handling. Reset clears messages and token usage while preserving the customized system prompt.
-- `src/ui/chatSettings.js`: Controls the accessible generation-settings drawer, sampling inputs, system-prompt editing/locking, placeholder chat/text/token radio selection, and optional live probability panel visibility.
-- `src/ui/chat.css`: Contains the dedicated responsive dark-mode styles for the chat workspace, reading column, toolbar, settings drawer, composer, and probability panel.
-- `src/ui/controls.js`: Binds pause, stop, reset, and the generation-speed slider; synchronizes button, sampling-input, send-button, and generation-status states with the streaming service.
+- `src/ui/chatSettings.js`: Controls the accessible generation-settings drawer, sampling inputs (`cds-number-input`), system-prompt editing/locking (`cds-textarea`, note the lowercase `readonly` property), placeholder chat/text/token selection (`cds-content-switcher`), and optional live probability panel visibility (`cds-checkbox`).
+- `src/ui/chat.css`: Contains the dedicated responsive styles for the chat workspace, reading column, toolbar, settings drawer, composer, and probability panel. Works in both light and dark mode through the design tokens.
+- `src/ui/controls.js`: Binds pause, stop, reset (`cds-button`; the paused state swaps `kind` to `primary`), and the generation-speed slider (`cds-slider`, listening to `cds-slider-changed`; labels its inner thumb for screen readers and formats `aria-valuetext` as a delay via `formatLabel`); synchronizes button, sampling-input, send-button, and generation-status states with the streaming service.
+- `src/ui/theme.js`: Light/dark mode toggle. Switches `<html data-carbon-theme>` between `"g100"` and `"g10"`, persists the choice in localStorage, and updates the sidebar toggle button (label, icon, aria-label, collapsed-tooltip).
 - `src/ui/modelSetup.js`: Preserves the model setup module entry point and re-exports its initializer.
 - `src/ui/modelSetup/index.js`: Orchestrates the searchable model catalog and refreshes the selected-model details.
-- `src/ui/modelSetup/modelCatalog.js`: Renders all available models and handles search, family, task, and size filters. The task filter has separate groups for chat, code, math, reasoning, vision, embeddings, and text generation.
-- `src/ui/modelSetup/downloadStep.js`: Handles selected-model formats, download/loading, cache checks, segmented progress, and download button state.
+- `src/ui/modelSetup/modelCatalog.js`: Renders all available models and handles search (`cds-search`, `cds-search-input` event), family, task, and size filters (`cds-select` with `cds-select-item` children, `cds-select-selected` event). The task filter has separate groups for chat, code, math, reasoning, vision, embeddings, and text generation.
+- `src/ui/modelSetup/downloadStep.js`: Handles selected-model formats (`cds-select` populated with `cds-select-item` children), download/loading, cache checks, segmented progress, and download button state (`cds-button`).
 - `src/ui/modelSetup/webgpuCapability.js`: Displays WebGPU availability, explains requirements in the shared modal, blocks model actions when WebGPU is unavailable, and shows a warning modal (with a warning icon and a stacked "More info" link) on each page load when WebGPU is unavailable.
-- `src/ui/modelSetup/shared.js`: Provides shared model catalog state and reusable setup UI helpers used across steps. Hides the models blacklisted in `model_data.json` (matched by model id or variant id) and gives undocumented (uncatalogued) models no model card link.
+- `src/ui/modelSetup/shared.js`: Provides shared model catalog state and reusable setup UI helpers used across steps. Hides the models blacklisted in `model_data.json` (matched by model id or variant id) and gives undocumented (uncatalogued) models no model card link. Model status badges are `cds-tag` elements and model card links are `cds-link` elements.
 - `src/ui/navigation.js`: Handles the collapsible navigation sidebar, view switching, the full-height chat workspace class, and whether navigation to chat / insights is allowed. Exposes a function for blocking / allowing navigation from chat / insights; navigating to chat while a model does not exist shouldn't be allowed as usage will always fail and confuse the user.
 - `src/ui/modal/`: Provides the reusable accessible native `<dialog>` component (`openModal`, `closeModal`, `isModalOpen`, `getModalStackDepth`, `initModal`) with a dimmed backdrop, optional title, HTML content, and an X close button. Modals stack: opening a new modal while one is open places it on top, and closing it returns to the previous modal; only the bottom-most modal dims the backdrop (stacked modals get a transparent `::backdrop` via the `ui-modal--stacked` class). `openModal` accepts an optional `variant` (e.g. `"warning"`) applied as a `ui-modal--<variant>` class.
 - `src/ui/tooltip/`: Provides the instant cursor-following tooltip (`initTooltip`, `attachTooltip`, `detachTooltip`, `showTooltip`, `hideTooltip`, `computeTooltipPosition`) to supersede native HTML `title` attributes, with viewport clamping, keyboard focus support for `[data-tooltip]` elements, and reparenting into open native dialogs so tooltips remain visible in the browser's top layer.
@@ -70,6 +76,18 @@
 - Don't use TailwindCSS, you can use the existing CSS, but don't add new Tailwind classes.
 - This project does not contain chat history, please do not hallucinate it containing chat history.
 - When adding new files, be sure to document what they do and what they are for in this file `AGENTS.md`, try to keep the style similair to the rest of this file.
+
+### Carbon Design System
+
+- Standard controls are Carbon web components (`<cds-button>`, `<cds-icon-button>`, `<cds-search>`, `<cds-select>`/`<cds-select-item>`, `<cds-number-input>`, `<cds-textarea>`, `<cds-checkbox>`, `<cds-content-switcher>`, `<cds-slider>`, `<cds-tag>`, `<cds-link>`). Register a new component with a side-effect import in `src/carbon.js` (e.g. `import "@carbon/web-components/es/components/tooltip/tooltip.js"`); importing a class file alone does not register the element.
+- Never style shadow DOM internals with plain CSS selectors. Theme through the `--cds-*` custom properties (emitted by `src/styles/carbon-theme.scss`) or `::part()` selectors (e.g. `cds-button::part(button)`). Host-level background/border/padding paint a box *around* the component — reset them in `src/ui/carbon-components.css` instead.
+- Carbon components emit their own events instead of native ones: `cds-search-input`, `cds-select-selected`, `cds-number-input`, `cds-checkbox-changed`, `cds-content-switcher-selected` (detail: `{ item }`), `cds-slider-changed`. Read values from the element's JS property (`el.value`, `el.checked`), not attributes.
+- Complex values (event detail, `formatLabel`) are JS properties; only strings/numbers/booleans map to attributes.
+- Slotted button icons (`slot="icon"`) must set `fill="none"` on their paths, or Carbon's `fill: currentColor` icon rule corrupts stroke-based icons.
+- Carbon buttons are not form-associated: a `cds-button` with `type="submit"` does not submit an outer form; wire its `click` event instead.
+- Light/dark mode: switch `<html data-carbon-theme>` between `"g100"` and `"g10"` (see `src/ui/theme.js`). Custom UI must use the design tokens in `src/style.css :root`, never hardcoded hex colors, so it follows the theme. Support text colors (`--success-11`, `--warning-11`) have darkened light-mode values for contrast.
+- Do not import `@carbon/web-components` from `src/ui/modal/modal.js`, `src/ui/tooltip/tooltip.js`, or `src/ui/notification/notification.js`: the Node test suite imports those modules directly, and Carbon requires browser globals. Style those overlays through CSS tokens only.
+- Known component quirks (already handled in `src/ui/carbon-components.css`, keep them in mind when adding components): `cds-search` visually hides its label by default (restored via `::part(label-text)`); `cds-icon-button` never sizes slotted icons (sized from the light DOM); the unnumbered `--cds-field`/`--cds-field-hover` aliases resolve at `:root` and inherit as fixed values, so per-surface field theming must override the unnumbered alias directly; an outer `display` rule on a component host beats its `:host` shadow rule (broke `cds-content-switcher`'s flex row).
 
 ### Token Diagnostics
 

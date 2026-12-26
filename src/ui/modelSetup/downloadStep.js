@@ -426,19 +426,21 @@ export function showModelDetails(
   select.replaceChildren();
   const preferredVariant = getPreferredVariant(model);
   for (const variant of model.variants) {
-    const option = document.createElement("option");
-    option.value = variant;
     const tags = [];
     if (variant === state.loadedModel) {
       tags.push("Currently loaded");
     } else if (cachedVariants.has(variant)) {
       tags.push("Already downloaded");
     } else if (isVariantRecent(variant)) tags.push("Recently used");
-    option.textContent = `${formatVariant(variant)}${
+    const label = `${formatVariant(variant)}${
       tags.length ? ` · ${tags.join(" · ")}` : ""
     }`;
-    option.title = variant;
-    select.append(option);
+    const item = document.createElement("cds-select-item");
+    item.setAttribute("value", variant);
+    item.setAttribute("label", label);
+    item.textContent = label;
+    item.title = variant;
+    select.append(item);
   }
   if (preferredVariant) select.value = preferredVariant;
   select.disabled = state.isDownloading;
@@ -499,7 +501,7 @@ export function updateDownloadButtonState() {
 function setSetupControlsDisabled(disabled) {
   document
     .querySelectorAll(
-      "#setup-view button, #setup-view input, #setup-view select",
+      "#setup-view button, #setup-view input, #setup-view select, #setup-view cds-button, #setup-view cds-select, #setup-view cds-search",
     )
     .forEach((control) => {
       control.disabled = disabled;
@@ -609,7 +611,7 @@ async function startDownload(refreshModelChoiceViews) {
 export function initDownloadStep({ refreshModelChoiceViews }) {
   document
     .getElementById("model-selection")
-    .addEventListener("change", (event) => {
+    .addEventListener("cds-select-selected", (event) => {
       state.selectedModel = event.target.value;
       updateDownloadButtonState();
     });

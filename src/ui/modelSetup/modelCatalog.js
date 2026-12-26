@@ -96,6 +96,14 @@ export function renderModelCatalog(onSelectModel) {
   resultCount.textContent = `Showing ${filteredModels.length} of ${allModels.length} models`;
 }
 
+function makeSelectItem(value, label) {
+  const item = document.createElement("cds-select-item");
+  item.setAttribute("value", value);
+  item.setAttribute("label", label);
+  item.textContent = label;
+  return item;
+}
+
 export function initModelCatalog(onSelectModel) {
   const modelSearch = document.getElementById("model-search");
   const familyFilter = document.getElementById("model-family-filter");
@@ -103,19 +111,19 @@ export function initModelCatalog(onSelectModel) {
   const sizeFilter = document.getElementById("model-size-filter");
 
   for (const group of allModelGroups) {
-    const option = document.createElement("option");
-    option.value = group.groupId;
-    option.textContent = group.groupName;
-    familyFilter.append(option);
+    familyFilter.append(makeSelectItem(group.groupId, group.groupName));
   }
 
   renderModelCatalog(onSelectModel);
 
-  modelSearch.addEventListener("input", () =>
+  // Carbon components emit their own events instead of native input/change.
+  modelSearch.addEventListener("cds-search-input", () =>
     renderModelCatalog(onSelectModel),
   );
   [familyFilter, taskFilter, sizeFilter].forEach((filter) => {
-    filter.addEventListener("change", () => renderModelCatalog(onSelectModel));
+    filter.addEventListener("cds-select-selected", () =>
+      renderModelCatalog(onSelectModel),
+    );
   });
   document
     .getElementById("clear-model-filters")

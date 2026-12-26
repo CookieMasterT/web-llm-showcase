@@ -42,7 +42,8 @@ export function getCurrentSystemPrompt() {
 
 export function setSystemPromptLocked(locked) {
   if (!systemPromptInput) return;
-  systemPromptInput.readOnly = locked;
+  // cds-textarea exposes the property as `readonly` (all lowercase).
+  systemPromptInput.readonly = locked;
   systemPromptInput.setAttribute("aria-disabled", String(locked));
   if (locked) {
     systemPromptInput.setAttribute(
@@ -152,20 +153,20 @@ export function initChatSettings() {
 
   systemPromptInput?.addEventListener("input", handleSystemPromptInput);
 
-  tempInput?.addEventListener("input", updateTempWarning);
+  // Carbon number inputs emit cds-number-input on every user edit.
+  tempInput?.addEventListener("cds-number-input", updateTempWarning);
 
-  probabilityCheckbox?.addEventListener("change", (event) => {
+  probabilityCheckbox?.addEventListener("cds-checkbox-changed", (event) => {
     setProbabilityVisibility(event.target.checked);
     logger.debug("Live probability panel visibility:", event.target.checked);
   });
 
-  document.querySelectorAll('input[name="chat-view"]').forEach((radio) => {
-    radio.addEventListener("change", (event) => {
-      if (!event.target.checked) return;
-      state.chatView = event.target.value;
-      document.getElementById("chat-view").dataset.selectedView =
-        state.chatView;
-      logger.debug("Chat view placeholder selected:", state.chatView);
-    });
+  const viewSwitcher = document.getElementById("chat-view-switcher");
+  viewSwitcher?.addEventListener("cds-content-switcher-selected", (event) => {
+    const value = event.detail?.item?.value;
+    if (!value) return;
+    state.chatView = value;
+    document.getElementById("chat-view").dataset.selectedView = state.chatView;
+    logger.debug("Chat view placeholder selected:", state.chatView);
   });
 }

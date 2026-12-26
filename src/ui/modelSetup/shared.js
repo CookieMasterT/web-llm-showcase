@@ -177,30 +177,25 @@ export function isModelLoaded(model) {
   return model.variants.includes(state.loadedModel);
 }
 
+const MODEL_STATUS_TAG_TYPES = {
+  loaded: "green",
+  cached: "teal",
+  recent: "gray",
+  recommended: "purple",
+};
+
 export function getModelStatus(model) {
   if (isModelLoaded(model)) {
-    return { label: "Loaded", icon: "/icons/circle-check.svg", type: "loaded" };
+    return { label: "Loaded", type: "loaded" };
   }
   if (isModelCached(model)) {
-    return {
-      label: "Downloaded",
-      icon: "/icons/hard-drive.svg",
-      type: "cached",
-    };
+    return { label: "Downloaded", type: "cached" };
   }
   if (isModelRecent(model)) {
-    return {
-      label: "Recently used",
-      icon: "/icons/clock-3.svg",
-      type: "recent",
-    };
+    return { label: "Recently used", type: "recent" };
   }
   if (recommendedModelIds.has(model.id)) {
-    return {
-      label: "Recommended",
-      icon: "/icons/sparkles.svg",
-      type: "recommended",
-    };
+    return { label: "Recommended", type: "recommended" };
   }
   return null;
 }
@@ -209,28 +204,23 @@ export function appendModelStatus(container, model) {
   const status = getModelStatus(model);
   if (!status) return;
 
-  const indicator = document.createElement("span");
-  indicator.className = `model-status model-status-${status.type}`;
-  const icon = document.createElement("img");
-  icon.src = status.icon;
-  icon.alt = "";
-  icon.setAttribute("aria-hidden", "true");
-  const label = document.createElement("span");
-  label.textContent = status.label;
-  indicator.append(icon, label);
-  container.append(indicator);
+  const tag = document.createElement("cds-tag");
+  tag.setAttribute("type", MODEL_STATUS_TAG_TYPES[status.type] ?? "gray");
+  tag.setAttribute("size", "sm");
+  tag.textContent = status.label;
+  container.append(tag);
 }
 
 export function makeExternalLink(url, label, className = "model-card-link") {
   if (!url) return null;
-  const link = document.createElement("a");
+  const link = document.createElement("cds-link");
   link.className = className;
-  link.href = url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.onclick = (event) => {
+  link.setAttribute("href", url);
+  link.setAttribute("target", "_blank");
+  link.setAttribute("rel", "noopener noreferrer");
+  link.addEventListener("click", (event) => {
     event.stopPropagation();
-  };
+  });
 
   const icon = document.createElement("img");
   icon.src = "/icons/external-link.svg";
@@ -307,24 +297,19 @@ export function makeModelCard(model, { onSelect } = {}) {
     .join(" · ");
   info.append(heading, metadata);
   main.append(info);
-  // The status badge has no action of its own, so it belongs inside the
-  // select button: it shares the card's background and hover. Only the
-  // model card link stays outside the button, in the footer, because
-  // clicking it is deliberately not equivalent to clicking the card.
   appendModelStatus(main, model);
+
+  const link = makeExternalLink(model.modelCardUrl, "Model card");
+  if (link) {
+    main.append(link);
+  }
+
   selectButton.append(main);
   if (onSelect) {
     selectButton.addEventListener("click", () => onSelect(model));
   }
   card.append(selectButton);
 
-  const link = makeExternalLink(model.modelCardUrl, "Model card");
-  if (link) {
-    const footer = document.createElement("div");
-    footer.className = "model-card-footer";
-    footer.append(link);
-    card.append(footer);
-  }
   return card;
 }
 

@@ -27,7 +27,7 @@ function showWebGPUUnavailableWarning() {
         <div class="ui-modal-warning-body">
           <p class="ui-modal-text"><strong>Warning:</strong> This browser does not support WebGPU, so you will not be able to run web-side inference inside this browser.</p>
           <p class="ui-modal-text">WebGPU is required to download and run AI models locally on your device.</p>
-          <p class="ui-modal-text">Not sure what this means? <button id="webgpu-warning-more-info" class="webgpu-info-link" type="button">Read more about WebGPU</button></p>
+          <p class="ui-modal-text">Not sure what this means? <cds-button id="webgpu-warning-more-info" kind="ghost" type="button">Read more about WebGPU</cds-button></p>
         </div>
       </div>
     `,

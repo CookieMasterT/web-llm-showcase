@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-carbon-theme="g100">
 
 <head>
     <title>WebLLM Showcase</title>
@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="ui/overlays.css" />
     <link rel="stylesheet" href="ui/chat.css" />
+    <link rel="stylesheet" href="ui/carbon-components.css" />
 </head>
 
 <body>
@@ -39,10 +40,10 @@
                 <span>Insights</span>
             </button>
         </nav>
-        <div class="sidebar-footer" aria-live="polite">
-            <span class="connection-indicator is-idle" aria-hidden="true"></span>
-            <span id="sidebar-model-status">No model running</span>
-        </div>
+        <button id="theme-toggle" class="nav-btn theme-toggle" type="button" aria-label="Switch to light mode">
+            <img class="theme-toggle-icon" src="/icons/sun.svg" alt="" aria-hidden="true" />
+            <span class="theme-toggle-label">Light mode</span>
+        </button>
     </aside>
 
     <!-- Main Workspace Area -->
@@ -54,7 +55,7 @@
                     <p class="home-eyebrow">WEBLLM SHOWCASE</p>
                     <h1 id="home-heading">See how language models work, one token at a time.</h1>
                     <p class="home-description">Explore generative AI running entirely in your browser. Choose a model, watch it generate text, and inspect the tokens and probabilities behind every response.</p>
-                    <button class="home-action" type="button" data-view-target="setup">Explore models</button>
+                    <cds-button class="home-action" type="button" data-view-target="setup">Explore models</cds-button>
                 </div>
                 <section class="home-features" aria-label="What you can explore">
                     <article>
@@ -86,14 +87,14 @@
                 </div>
                 <div class="browser-capability">
                     <svg class="browser-capability-warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-                        <path d="M12 9v4" />
-                        <path d="M12 17h.01" />
+                        <path fill="none" d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                        <path fill="none" d="M12 9v4" />
+                        <path fill="none" d="M12 17h.01" />
                     </svg>
                     <div class="browser-capability-body">
                         <p id="webgpu-status" class="browser-capability-status" aria-live="polite">Checking WebGPU…</p>
                         <p class="browser-capability-note">Required to run models in your browser.</p>
-                        <button id="webgpu-info" class="webgpu-info-link" type="button">More info</button>
+                        <cds-button id="webgpu-info" kind="ghost" type="button">More info</cds-button>
                     </div>
                 </div>
             </header>
@@ -101,41 +102,29 @@
             <div class="model-browser-layout">
                 <section class="model-browser-main" aria-labelledby="model-list-heading">
                     <div class="model-browser-toolbar">
-                        <label class="model-search-label" for="model-search">
-                            <span>Search models</span>
-                            <span class="model-search-input">
-                                <img src="/icons/search.svg" alt="" aria-hidden="true" />
-                                <input type="search" id="model-search" placeholder="Name, creator, or model ID" autocomplete="off" />
-                            </span>
-                        </label>
+                        <cds-search id="model-search" label-text="Search models" placeholder="Name, creator, or model ID" autocomplete="off" close-button-label-text="Clear search"></cds-search>
                         <div class="filter-controls">
-                            <label for="model-family-filter">Family
-                                <select id="model-family-filter">
-                                    <option value="all">All families</option>
-                                </select>
-                            </label>
-                            <label for="model-task-filter">Task
-                                <select id="model-task-filter">
-                                    <option value="all">All tasks</option>
-                                    <option value="chat">Chat</option>
-                                    <option value="code">Code</option>
-                                    <option value="math">Math</option>
-                                    <option value="reasoning">Reasoning</option>
-                                    <option value="vision">Vision</option>
-                                    <option value="embedding">Embeddings</option>
-                                    <option value="text">Text generation</option>
-                                    <option value="other">Other</option>
-                                </select>
-                            </label>
-                            <label for="model-size-filter">Size
-                                <select id="model-size-filter">
-                                    <option value="all">Any size</option>
-                                    <option value="compact">Up to 3B</option>
-                                    <option value="balanced">3B–8B</option>
-                                    <option value="large">Over 8B</option>
-                                </select>
-                            </label>
-                            <button id="clear-model-filters" class="clear-filters-button" type="button">Clear filters</button>
+                            <cds-select id="model-family-filter" label-text="Family" value="all">
+                                <cds-select-item value="all" label="All families">All families</cds-select-item>
+                            </cds-select>
+                            <cds-select id="model-task-filter" label-text="Task" value="all">
+                                <cds-select-item value="all" label="All tasks">All tasks</cds-select-item>
+                                <cds-select-item value="chat" label="Chat">Chat</cds-select-item>
+                                <cds-select-item value="code" label="Code">Code</cds-select-item>
+                                <cds-select-item value="math" label="Math">Math</cds-select-item>
+                                <cds-select-item value="reasoning" label="Reasoning">Reasoning</cds-select-item>
+                                <cds-select-item value="vision" label="Vision">Vision</cds-select-item>
+                                <cds-select-item value="embedding" label="Embeddings">Embeddings</cds-select-item>
+                                <cds-select-item value="text" label="Text generation">Text generation</cds-select-item>
+                                <cds-select-item value="other" label="Other">Other</cds-select-item>
+                            </cds-select>
+                            <cds-select id="model-size-filter" label-text="Size" value="all">
+                                <cds-select-item value="all" label="Any size">Any size</cds-select-item>
+                                <cds-select-item value="compact" label="Up to 3B">Up to 3B</cds-select-item>
+                                <cds-select-item value="balanced" label="3B–8B">3B–8B</cds-select-item>
+                                <cds-select-item value="large" label="Over 8B">Over 8B</cds-select-item>
+                            </cds-select>
+                            <cds-button id="clear-model-filters" kind="ghost" type="button">Clear filters</cds-button>
                         </div>
                     </div>
 
@@ -169,10 +158,9 @@
                             </div>
                         </dl>
                         <div class="download-controls">
-                            <label for="model-selection">Choose format</label>
-                            <select id="model-selection"></select>
+                            <cds-select id="model-selection" label-text="Choose format"></cds-select>
                             <div class="download-action">
-                                <button id="download" type="button">Download</button>
+                                <cds-button id="download" kind="primary" type="button">Download</cds-button>
                                 <button id="webgpu-download-blocker" class="webgpu-download-blocker" type="button" hidden>
                                     <span>WebGPU not available</span>
                                     <span class="webgpu-blocker-more-info">More info</span>
@@ -207,7 +195,7 @@
                             </div>
                         </section>
                         <p class="download-complete hidden" role="status">Your model is loaded and ready to use.</p>
-                        <button id="proceed-to-chat" class="proceed-to-chat hidden" type="button">Open chat</button>
+                        <cds-button id="proceed-to-chat" kind="primary" type="button" class="proceed-to-chat hidden">Open chat</cds-button>
                     </div>
                 </aside>
             </div>
@@ -220,50 +208,39 @@
             <div class="chat-workspace">
                 <header class="chat-topbar">
                     <div class="play-controls" role="group" aria-label="Generation controls">
-                        <button id="pause-btn" class="chat-control-button" type="button" aria-label="Pause generation" aria-pressed="false" data-tooltip="Pause generation" disabled>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+                        <cds-button id="pause-btn" kind="secondary" type="button" aria-label="Pause generation" aria-pressed="false" data-tooltip="Pause generation" disabled>
+                            <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" d="M8 5v14M16 5v14" /></svg>
                             <span id="pause-label">Pause</span>
-                        </button>
-                        <button id="stop-btn" class="chat-control-button" type="button" aria-label="Stop generation" data-tooltip="Stop generation" disabled>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" /></svg>
+                        </cds-button>
+                        <cds-button id="stop-btn" kind="secondary" type="button" aria-label="Stop generation" data-tooltip="Stop generation" disabled>
+                            <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect fill="none" x="6" y="6" width="12" height="12" rx="1" /></svg>
                             <span id="stop-label">Stop</span>
-                        </button>
-                        <button id="reset-btn" class="chat-control-button" type="button" aria-label="Reset chat" data-tooltip="Clear the conversation and unlock system instructions">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+                        </cds-button>
+                        <cds-button id="reset-btn" kind="secondary" type="button" aria-label="Reset chat" data-tooltip="Clear the conversation and unlock system instructions">
+                            <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path fill="none" d="M3 3v5h5" /></svg>
                             <span>Reset</span>
-                        </button>
+                        </cds-button>
                     </div>
 
                     <div class="chat-speed-bar">
-                        <label for="speed-slider"><span class="speed-label-full">Generation speed</span><span class="speed-label-short">Speed</span></label>
-                        <div class="slider-container">
-                            <span>Slower</span>
-                            <input type="range" id="speed-slider" min="0" max="1000" step="50" value="1000" aria-describedby="speed-value" />
-                            <span>Faster</span>
-                        </div>
+                        <cds-slider id="speed-slider" min="0" max="1000" step="50" value="1000" label-text="Generation speed" hide-text-input>
+                            <span slot="min-text">Slower</span>
+                            <span slot="max-text">Faster</span>
+                        </cds-slider>
                         <output id="speed-value" for="speed-slider">No delay</output>
                     </div>
 
-                    <fieldset class="chat-view-picker">
-                        <div class="chat-view-options">
-                            <label class="chat-view-option">
-                                <input type="radio" name="chat-view" value="chat" checked />
-                                <span>Chat</span>
-                            </label>
-                            <label class="chat-view-option">
-                                <input type="radio" name="chat-view" value="text" />
-                                <span>Text</span>
-                            </label>
-                            <label class="chat-view-option">
-                                <input type="radio" name="chat-view" value="token" />
-                                <span>Token</span>
-                            </label>
-                        </div>
-                    </fieldset>
+                    <div class="chat-view-picker" role="group" aria-label="Chat view">
+                        <cds-content-switcher id="chat-view-switcher" value="chat">
+                            <cds-content-switcher-item value="chat">Chat</cds-content-switcher-item>
+                            <cds-content-switcher-item value="text">Text</cds-content-switcher-item>
+                            <cds-content-switcher-item value="token">Token</cds-content-switcher-item>
+                        </cds-content-switcher>
+                    </div>
 
-                    <button id="settings-toggle" class="settings-toggle" type="button" aria-label="Open generation settings" aria-expanded="false" aria-controls="generation-settings" data-tooltip="Generation settings">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" /></svg>
-                    </button>
+                    <cds-icon-button id="settings-toggle" kind="ghost" type="button" aria-label="Open generation settings" aria-expanded="false" aria-controls="generation-settings" data-tooltip="Generation settings">
+                        <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" /></svg>
+                    </cds-icon-button>
                 </header>
 
                 <div id="chat-main-layout" class="chat-main-layout has-probabilities">
@@ -285,10 +262,10 @@
                             </div>
                             <div class="chat-input-shell">
                                 <textarea id="user-input" rows="1" placeholder="Write a prompt…" autocomplete="off" aria-describedby="chat-input-hint"></textarea>
-                                <button id="send" class="chat-send-button" type="submit" aria-label="Send message" disabled>
+                                <cds-button id="send" kind="primary" type="button" aria-label="Send message" disabled>
                                     <span>Send</span>
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></svg>
-                                </button>
+                                    <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" d="m22 2-7 20-4-9-9-4Z" /><path fill="none" d="M22 2 11 13" /></svg>
+                                </cds-button>
                             </div>
                             <div class="chat-composer-meta">
                                 <p id="chat-input-hint" class="chat-input-hint">Enter to send · Shift + Enter for a new line</p>
@@ -323,41 +300,33 @@
                         <div>
                             <h2 id="settings-heading">Generation settings</h2>
                         </div>
-                        <button id="settings-close" class="settings-close" type="button" aria-label="Close generation settings" autofocus>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
-                        </button>
+                        <cds-icon-button id="settings-close" kind="ghost" type="button" aria-label="Close generation settings" autofocus>
+                            <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" d="M18 6 6 18M6 6l12 12" /></svg>
+                        </cds-icon-button>
                     </header>
                     <div class="settings-content">
                         <section class="settings-section" aria-labelledby="sampling-heading">
                             <h3 id="sampling-heading">Sampling</h3>
                             <p class="settings-section-description">Changes apply to the next generation.</p>
                             <div class="settings-field">
-                                <label for="temp-input">Temperature</label>
-                                <input type="number" id="temp-input" min="0.0" max="5.0" step="0.1" value="1.0" inputmode="decimal" aria-describedby="temp-help temp-warning" />
-                                <p id="temp-help" class="settings-help">Higher values allow more varied tokens. Range: 0–5.</p>
+                                <cds-number-input id="temp-input" label="Temperature" min="0" max="5" step="0.1" value="1" input-mode="decimal" helper-text="Higher values allow more varied tokens. Range: 0–5."></cds-number-input>
                                 <p id="temp-warning" class="settings-warning" role="note" hidden><strong>Warning:</strong> Too high a temperature can make the model produce incoherent or gibberish output.</p>
                             </div>
                             <div class="settings-field">
-                                <label for="topp-input">Top-P</label>
-                                <input type="number" id="topp-input" min="0.0" max="1.0" step="0.05" value="1.0" inputmode="decimal" aria-describedby="topp-help" />
-                                <p id="topp-help" class="settings-help">Limit sampling to the smallest set of tokens with this cumulative probability. Range: 0–1.</p>
+                                <cds-number-input id="topp-input" label="Top-P" min="0" max="1" step="0.05" value="1" input-mode="decimal" helper-text="Limit sampling to the smallest set of tokens with this cumulative probability. Range: 0–1."></cds-number-input>
                             </div>
                         </section>
 
                         <section class="settings-section" aria-labelledby="instructions-heading">
                             <h3 id="instructions-heading">System instructions</h3>
                             <div class="settings-field">
-                                <label for="system-prompt-input">System prompt</label>
-                                <textarea id="system-prompt-input" rows="5"></textarea>
+                                <cds-textarea id="system-prompt-input" label="System prompt" rows="5"></cds-textarea>
                             </div>
                         </section>
 
                         <section class="settings-section" aria-labelledby="diagnostics-heading">
                             <h3 id="diagnostics-heading">Diagnostics</h3>
-                            <label class="settings-checkbox" for="show-probabilities">
-                                <input type="checkbox" id="show-probabilities" checked />
-                                <span>Show live token probabilities</span>
-                            </label>
+                            <cds-checkbox id="show-probabilities" checked label-text="Show live token probabilities"></cds-checkbox>
                             <p class="settings-help">Display the latest distribution beside the conversation.</p>
                         </section>
                     </div>

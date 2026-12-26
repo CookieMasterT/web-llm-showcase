@@ -269,6 +269,10 @@ export function initChatView() {
     event.preventDefault();
     onMessageSend();
   });
+  // The send control is a cds-button (type="button"): Carbon buttons are not
+  // form-associated, so wire its click directly instead of relying on
+  // form submission.
+  document.getElementById("send")?.addEventListener("click", onMessageSend);
   userInput?.addEventListener("input", resizeInput);
   userInput?.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {

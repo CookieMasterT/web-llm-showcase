@@ -1,6 +1,9 @@
+/* eslint-disable css/no-invalid-properties -- Color tokens map onto Carbon
+   --cds-* variables emitted by src/styles/carbon-theme.scss, which the
+   linter cannot see. */
 body,
 html {
-    font-family: Arial, sans-serif;
+    font-family: 'IBM Plex Sans', Arial, sans-serif;
     margin: 0;
     padding: 0;
     background-color: #121212;
@@ -602,7 +605,7 @@ input[type="radio"] {
     gap: 6px;
     padding-left: 20px;
     color: #969696;
-    font-family: monospace;
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 0.82rem;
     overflow-wrap: anywhere;
 }
@@ -656,7 +659,7 @@ input[type="radio"] {
 
 .format-explainer code {
     color: #b7dcff;
-    font-family: monospace;
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 0.9em;
 }
 
@@ -1283,7 +1286,7 @@ input[type="radio"] {
     border: 1px solid #333;
     border-radius: 4px;
     padding: 8px;
-    font-family: monospace;
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 0.9em;
     height: 120px;
     overflow-y: auto;
@@ -1375,7 +1378,7 @@ input[type="radio"] {
     border: 1px solid #3d6a87;
     border-radius: 3px;
     color: #9ddcff;
-    font-family: monospace;
+    font-family: 'IBM Plex Mono', monospace;
     font-weight: 700;
 }
 
@@ -1424,28 +1427,32 @@ input[type="radio"] {
 }
 
 :root {
-        color-scheme: dark;
-        --gray-1: #111113;
-        --gray-2: #18181b;
-        --gray-3: #212124;
-        --gray-4: #2b2b30;
-        --gray-5: #38383f;
-        --gray-6: #484850;
-        --gray-7: #62626a;
-        --gray-8: #8d8d96;
-        --gray-9: #a0a0a8;
-        --gray-10: #b3b3bb;
-        --gray-11: #d4d4d8;
-        --gray-12: #eeeef0;
-        --accent-9: #3e63dd;
-        --accent-10: #3358d4;
-        --accent-11: #b9c6f4;
-        --accent-12: #8da4ef;
-        --success-9: #30a46c;
-        --success-11: #73c991;
-        --warning-9: #e2a336;
-        --warning-11: #f0c674;
-        --error-9: #e5484d;
+        /* App design tokens mapped onto Carbon theme tokens (--cds-*), emitted
+           by src/styles/carbon-theme.scss. The active theme lives on
+           <html data-carbon-theme> ("g100" dark by default, "g10" light; see
+           src/ui/theme.js), so every rule below follows the theme switch
+           automatically. color-scheme is emitted by the Carbon theme mixin. */
+        --gray-1: var(--cds-background);
+        --gray-2: var(--cds-layer-01);
+        --gray-3: var(--cds-layer-hover-01);
+        --gray-4: var(--cds-border-subtle-00);
+        --gray-5: var(--cds-border-strong-01);
+        --gray-6: var(--cds-border-strong-02);
+        --gray-7: var(--cds-text-placeholder);
+        --gray-8: var(--cds-text-placeholder);
+        --gray-9: var(--cds-text-helper);
+        --gray-10: var(--cds-text-secondary);
+        --gray-11: var(--cds-text-secondary);
+        --gray-12: var(--cds-text-primary);
+        --accent-9: var(--cds-button-primary);
+        --accent-10: var(--cds-button-primary-hover);
+        --accent-11: var(--cds-link-primary);
+        --accent-12: var(--cds-link-primary);
+        --success-9: var(--cds-support-success);
+        --success-11: var(--cds-support-success);
+        --warning-9: var(--cds-support-warning);
+        --warning-11: var(--cds-support-warning);
+        --error-9: var(--cds-support-error);
         --space-1: 4px;
         --space-2: 8px;
         --space-3: 12px;
@@ -1462,6 +1469,14 @@ input[type="radio"] {
         --font-display: 32px;
     }
 
+    /* Carbon's support colors are fills in the light theme; darken the text
+       variants so status text keeps at least 4.5:1 contrast on light
+       surfaces. */
+    :root[data-carbon-theme='g10'] {
+        --success-11: #1a7f37;
+        --warning-11: #735c00;
+    }
+
     * {
         box-sizing: border-box;
     }
@@ -1470,7 +1485,7 @@ input[type="radio"] {
     body {
         height: 100%;
         min-width: 320px;
-        font-family: Arial, sans-serif;
+        font-family: 'IBM Plex Sans', Arial, sans-serif;
         font-size: var(--font-body);
         color: var(--gray-12);
         background: var(--gray-1);
@@ -2403,7 +2418,7 @@ input[type="radio"] {
         gap: var(--space-2);
         padding-left: var(--space-6);
         color: var(--gray-9);
-        font-family: monospace;
+        font-family: 'IBM Plex Mono', monospace;
         font-size: var(--font-small);
         overflow-wrap: anywhere;
     }
@@ -2461,7 +2476,7 @@ input[type="radio"] {
 
     .format-explainer code {
         color: var(--accent-11);
-        font-family: monospace;
+        font-family: 'IBM Plex Mono', monospace;
     }
 
     .download-controls {
@@ -2741,7 +2756,7 @@ input[type="radio"] {
 }
 
 .tok-name {
-    font-family: monospace;
+    font-family: 'IBM Plex Mono', monospace;
     color: #e5c07b;
     font-size: 0.9em;
 }
@@ -2796,7 +2811,7 @@ input[type="radio"] {
 
 .prob-tok {
     width: 110px;
-    font-family: monospace;
+    font-family: 'IBM Plex Mono', monospace;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2835,6 +2850,6 @@ input[type="radio"] {
 .prob-chance {
     flex: 1;
     text-align: right;
-    font-family: monospace;
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 0.85em;
 }

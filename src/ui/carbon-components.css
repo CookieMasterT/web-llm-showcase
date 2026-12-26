@@ -1,0 +1,214 @@
+/* eslint-disable css/no-invalid-properties -- Design tokens are defined in
+   ../style.css :root and map onto Carbon --cds-* variables. */
+/* Carbon Design System integration.
+ *
+ * Carbon web components render their visuals inside shadow DOM, styled by
+ * the --cds-* theme tokens emitted from src/styles/carbon-theme.scss. The
+ * rules below (a) reset legacy host-level styling that would otherwise wrap
+ * the components in a second, off-theme box, and (b) lay the component hosts
+ * out within the app's existing layouts. This file is linked last so it wins
+ * over style.css, overlays.css and chat.css at equal specificity.
+ */
+
+/* --- Host visual resets -------------------------------------------------
+   Legacy rules styled these elements as native controls; on a Carbon
+   component host those properties paint a box *around* the component. */
+
+cds-button.home-action,
+#clear-model-filters,
+#webgpu-info,
+#download,
+#proceed-to-chat,
+#chat-view #send {
+  min-height: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+}
+
+cds-button.home-action:hover,
+#download:hover:not(:disabled),
+#proceed-to-chat:hover,
+#chat-view #send:hover:not(:disabled),
+#chat-view #send:active:not(:disabled) {
+  background: transparent;
+}
+
+#download:disabled,
+#chat-view #send:disabled {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: not-allowed;
+}
+
+#model-selection {
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+}
+
+/* cds-textarea styles its own readonly state; don't paint a host box. */
+#generation-settings #system-prompt-input[readonly] {
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+
+/* The legacy icon invert filter predates the theme-neutral icon stroke. */
+cds-link.model-card-link img,
+cds-link.model-detail-link img {
+  filter: none;
+}
+
+/* --- Component host layout ---------------------------------------------- */
+
+/* Full-width primary actions in the model download panel. */
+#download,
+#proceed-to-chat {
+  display: block;
+  width: 100%;
+}
+
+#download::part(button),
+#proceed-to-chat::part(button) {
+  width: 100%;
+}
+
+/* Fluid search and select controls. */
+#model-search {
+  display: block;
+  width: 100%;
+}
+
+/* Carbon visually hides the cds-search label by default; this app shows a
+   visible label above the field (a placeholder is not a label). The label
+   exposes part="label-text", so restyle it through the sanctioned ::part
+   mechanism (outer-tree ::part rules win over the shadow tree's). */
+#model-search::part(label-text) {
+  position: static;
+  width: auto;
+  height: auto;
+  inline-size: auto;
+  block-size: auto;
+  margin: 0 0 var(--space-2);
+  overflow: visible;
+  /* eslint-disable-next-line css/use-baseline -- Overrides Carbon's legacy clip:rect(0,0,0,0) visually-hidden pattern; clip-path cannot cancel it. */
+  clip: auto;
+  white-space: normal;
+}
+
+.filter-controls cds-select {
+  display: block;
+  flex: 1 1 150px;
+  min-width: 130px;
+}
+
+#model-selection {
+  display: block;
+  width: 100%;
+}
+
+/* Model card links are cds-link hosts with a slotted icon. */
+cds-link.model-card-link,
+cds-link.model-detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-small);
+  white-space: nowrap;
+}
+
+cds-link.model-detail-link {
+  padding: 0;
+}
+
+cds-link.model-card-link img,
+cds-link.model-detail-link img {
+  width: 16px;
+  height: 16px;
+}
+
+/* Status tags inside model cards and the detail header. */
+.model-detail-header cds-tag {
+  margin-right: auto;
+}
+
+/* Carbon layering model: fields on a layer-01 surface (the settings drawer
+   and the model details panel, both --gray-2) use the field-02 tokens so
+   they stay visibly distinct from their background. The unnumbered
+   --cds-field/--cds-field-hover aliases are resolved at :root and inherited
+   as fixed values, so they must be overridden directly (overriding
+   --cds-field-01 would not propagate). Custom properties pierce the
+   components' shadow DOM. */
+#generation-settings,
+#model-details {
+  --cds-field: var(--cds-field-02);
+  --cds-field-hover: var(--cds-field-hover-02);
+}
+
+/* Chat topbar: the settings toggle is a cds-icon-button now, so the grid
+   placement rules that targeted its old class are re-declared here. */
+#chat-view .chat-topbar > #settings-toggle {
+  grid-column: 4;
+}
+
+#chat-view .chat-speed-bar cds-slider {
+  display: block;
+  flex: 0 1 32ch;
+  min-width: 120px;
+}
+
+#chat-view-switcher {
+  /* Do not set display here: Carbon's :host rule makes the switcher a flex
+     row, and an outer display override beats it (items stacked vertically). */
+  max-width: 100%;
+}
+
+/* cds-icon-button's shadow styles never size slotted icons (the button's
+   icon rules are scoped to :host(cds-button)), so size them from the light
+   DOM; the icon-only button centers them via its own flex rules. */
+cds-icon-button svg[slot='icon'] {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+/* Sidebar theme toggle sits at the bottom, where the model status footer
+   used to be. Collapsed-sidebar behavior comes from its .nav-btn class. */
+.theme-toggle {
+  margin-top: auto;
+}
+
+/* --- Responsive --------------------------------------------------------- */
+
+@media (max-width: 1100px) and (min-width: 901px) {
+  #chat-view .chat-topbar > #settings-toggle {
+    grid-column: 4;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  #chat-view .chat-topbar > #settings-toggle {
+    order: 2;
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Icon-only generation controls on very narrow screens; the buttons keep
+     their aria-labels, and Carbon re-styles them as icon-only buttons. */
+  #chat-view .play-controls cds-button span {
+    display: none;
+  }
+}
