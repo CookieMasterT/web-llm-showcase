@@ -1,4 +1,4 @@
-import { state } from "../state/appState.js";
+import { messages, state } from "../state/appState.js";
 import { logger } from "../utils/logger.js";
 import { engine } from "../services/webllmEngine.js";
 
@@ -15,11 +15,18 @@ export function syncGenerationControls() {
   const stopLabel = getElement("stop-label");
   const status = getElement("chat-generation-status");
   const sendButton = getElement("send");
+  const resetButton = getElement("reset-btn");
   const isStopping = state.isInferring && state.isStopped;
 
   if (sendButton) {
     sendButton.disabled =
       state.isInferring || state.isDownloading || state.loadedModel === null;
+  }
+
+  if (resetButton) {
+    // Reset is only meaningful once the conversation holds messages beyond
+    // the system prompt; keep it disabled on an empty conversation.
+    resetButton.disabled = messages.length <= 1;
   }
 
   if (pauseButton) {

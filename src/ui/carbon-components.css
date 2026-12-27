@@ -87,6 +87,17 @@ cds-link{
   text-wrap: nowrap;
 }
 
+/* The cds-textarea label stays on one line too. Carbon renders it inside
+   the shadow tree (no ::part is exposed on it), where the label-wrapper
+   flex layout lets a short two-word label wrap in some browser versions
+   (Firefox Nightly) but not others. white-space inherits from the host
+   into the shadow label; the inner <textarea> is unaffected because every
+   browser's UA stylesheet pins white-space: pre-wrap on it (UA rules beat
+   inheritance), so typed text still wraps. */
+#generation-settings #system-prompt-input {
+  white-space: nowrap;
+}
+
 /* Full-width primary actions in the model download panel, with the label
    centered (Carbon defaults to space-between when an icon slot exists). */
 #download,
