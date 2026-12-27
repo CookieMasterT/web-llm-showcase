@@ -49,8 +49,8 @@
        4.5:1 contrast on light surfaces. */
     :root[data-carbon-theme='g10'] {
         --success-11: #1a7f37;
-        --warning-9: #8f6f00;
-        --warning-11: #735c00;
+        --warning-9: #aa9029;
+        --warning-11: #c2a532;
     }
 
     * {
