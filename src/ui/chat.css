@@ -730,6 +730,8 @@
 }
 
 #probabilities-panel {
+  --prob-table-columns: minmax(0, 1.2fr) minmax(48px, 1fr) auto auto;
+  --prob-table-gap: var(--space-2);
   min-width: 0;
   min-height: 0;
   max-height: 50dvh;
@@ -793,14 +795,29 @@
   display: none;
 }
 
-#probabilities-panel .prob-header-row {
+/* Shared grid: header, chart, and rows all subgrid into these tracks so every
+   column lines up. The explicit track list on each subgrid is a fallback for
+   browsers without subgrid support; the gap must stay in sync via the variable. */
+#probabilities-panel .probabilities-table {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(48px, 1fr) auto auto;
-  gap: var(--space-2);
+  grid-template-columns: var(--prob-table-columns);
+  column-gap: var(--prob-table-gap);
+}
+
+#probabilities-panel .prob-header-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: var(--prob-table-columns);
+  grid-template-columns: subgrid;
+  align-items: center;
+  column-gap: var(--prob-table-gap);
   margin-bottom: var(--space-2);
   padding-bottom: var(--space-2);
+  /* Match the rows' inline padding + border so the edge tracks inset equally. */
+  padding-inline: var(--space-2);
   color: var(--gray-9);
-  border-bottom: 1px solid var(--gray-4);
+  border: 1px solid transparent;
+  border-bottom-color: var(--gray-4);
   font-size: var(--font-small);
   line-height: 1.4;
 }
@@ -823,18 +840,21 @@
 }
 
 #probabilities-panel #probabilities-chart {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  gap: var(--space-2);
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: var(--prob-table-columns);
+  grid-template-columns: subgrid;
+  row-gap: var(--space-2);
   overflow: visible;
 }
 
 #probabilities-panel .prob-row {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(48px, 1fr) auto auto;
+  grid-template-columns: var(--prob-table-columns);
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--space-2);
+  column-gap: var(--prob-table-gap);
   padding: var(--space-2);
   color: var(--gray-11);
   background: transparent;
