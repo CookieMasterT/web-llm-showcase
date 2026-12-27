@@ -80,7 +80,13 @@ export function syncGenerationControls() {
 
   const probabilityStatus = getElement("probabilities-status");
   const probabilityChart = getElement("probabilities-chart");
-  if (probabilityStatus && state.showProbabilities) {
+  // In the token view the panel shows recorded distributions and its status
+  // is managed by tokenView.js instead.
+  if (
+    probabilityStatus &&
+    state.showProbabilities &&
+    state.chatView !== "token"
+  ) {
     if (state.isInferring && state.isPaused) {
       probabilityStatus.textContent = "Paused";
     } else if (state.isInferring && state.isStopped) {

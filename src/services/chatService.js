@@ -3,6 +3,7 @@ import { state } from "../state/appState.js";
 import {
   appendChosenTokenVisual,
   highlightModelEndToken,
+  isEndingToken,
   resetModelEndTokenHighlight,
   updateProbabilitiesChart,
 } from "../ui/tokenDiagnosticsView.js";
@@ -15,10 +16,12 @@ export async function streamingGenerating(
   onFinish,
   onError,
   onUsage = () => {},
+  onToken = () => {},
 ) {
   try {
     let curMessage = "";
     let lastSampledToken;
+    let lastCollectedTokenText = null;
     resetModelEndTokenHighlight();
 
     const tempInput = document.getElementById("temp-input");
@@ -102,6 +105,22 @@ export async function streamingGenerating(
         lastSampledToken = selectedTokenLogprob.token;
       }
 
+      // Record each generated token with its sampled distribution for the
+      // token view. Chunks without logprobs fall back to the text delta.
+      const logprobEntries = logprobsObj?.content ?? [];
+      for (const entry of logprobEntries) {
+        lastCollectedTokenText = entry.token;
+        onToken({
+          text: entry.token,
+          logprob: entry.logprob,
+          topLogprobs: entry.top_logprobs ?? null,
+        });
+      }
+      if (logprobEntries.length === 0 && curDelta) {
+        lastCollectedTokenText = curDelta;
+        onToken({ text: curDelta, logprob: null, topLogprobs: null });
+      }
+
       if (curDelta) {
         curMessage += curDelta;
         appendChosenTokenVisual(curDelta);
@@ -114,6 +133,18 @@ export async function streamingGenerating(
         if (lastSampledToken) {
           appendChosenTokenVisual(lastSampledToken, true);
           highlightModelEndToken(lastSampledToken);
+          // Record the end token for the token view unless a generation chunk
+          // already delivered it through its logprobs.
+          if (
+            isEndingToken(lastSampledToken) &&
+            lastCollectedTokenText !== lastSampledToken
+          ) {
+            onToken({
+              text: lastSampledToken,
+              logprob: null,
+              topLogprobs: null,
+            });
+          }
         } else {
           logger.warn(
             "Generation stopped without a sampled token in logprobs.",
@@ -121,8 +152,11 @@ export async function streamingGenerating(
         }
       }
 
-      // Display probabilities
+      // Display probabilities. In the token view the side panel shows
+      // recorded distributions (managed by tokenView.js) instead of the
+      // live chart.
       if (
+        state.chatView !== "token" &&
         logprobsObj &&
         logprobsObj.content &&
         logprobsObj.content.length > 0

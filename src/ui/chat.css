@@ -468,6 +468,11 @@
   color: var(--gray-10);
 }
 
+/* Text view: assistant replies as raw text instead of rendered Markdown. */
+#chat-view .message.raw-text {
+  white-space: pre-wrap;
+}
+
 #chat-view .message p,
 #chat-view .message ul,
 #chat-view .message ol,

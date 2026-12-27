@@ -5,7 +5,18 @@ import { reportError } from "../utils/errorHandler.js";
 import { formatAssistantMessage } from "../utils/markdownFormatter.js";
 import { resetTokenDiagnostics } from "./tokenDiagnosticsView.js";
 import {
+  appendTokenChip,
+  clearTokenSelection,
+  ensureMessageTokens,
+  fetchPromptSegments,
+  refreshTokenTurn,
+  renderTokenTurn,
+  restoreLiveProbabilityPanel,
+  syncProbabilityPanel,
+} from "./tokenView.js";
+import {
   getCurrentSystemPrompt,
+  setProbabilityVisibility,
   syncSystemPromptFromMessages,
   syncSystemPromptLock,
 } from "./chatSettings.js";
@@ -15,6 +26,15 @@ const INPUT_PLACEHOLDER = "Write a prompt…";
 const MAX_INPUT_HEIGHT = 160;
 const SCROLL_THRESHOLD_PX = 120;
 const SUPPORTS_FIELD_SIZING = CSS.supports("field-sizing", "content");
+const CHAT_VIEWS = ["chat", "text", "token"];
+
+// Status lines (e.g. "stopped early") are DOM-only; keep them so a view
+// switch can re-render them alongside the messages.
+const statusMessages = [];
+
+// Whether the probabilities panel was force-shown for the token view and
+// should be hidden again when leaving it.
+let restorePanelVisibilityOnExit = false;
 
 function getMessagesContainer() {
   return document.getElementById("chat-messages");
@@ -40,17 +60,18 @@ function scrollChatToBottom(force = false) {
 }
 
 function renderMessageContent(element, content, role) {
-  if (role === "assistant") {
+  if (role === "assistant" && state.chatView === "chat") {
     element.innerHTML = formatAssistantMessage(content);
     return;
   }
   element.textContent = content;
+  if (state.chatView === "text") {
+    element.classList.add("raw-text");
+  }
 }
 
-export function appendMessage(message) {
-  const messagesContainer = getMessagesContainer();
-  if (!messagesContainer) return null;
-
+// Builds one conversation turn for the chat and text views.
+function buildChatTurn(message) {
   const container = document.createElement("article");
   container.classList.add(
     "message-container",
@@ -64,44 +85,92 @@ export function appendMessage(message) {
 
   const newMessage = document.createElement("div");
   newMessage.classList.add("message");
-  renderMessageContent(newMessage, message.content, message.role);
-  if (message.content === GENERATING_TEXT) {
+  const displayContent = message.streaming ? GENERATING_TEXT : message.content;
+  renderMessageContent(newMessage, displayContent, message.role);
+  if (message.streaming) {
     newMessage.classList.add("is-generating");
     container.setAttribute("aria-busy", "true");
   }
 
   container.append(meta, newMessage);
-  messagesContainer.appendChild(container);
+  return container;
+}
+
+function buildStatusMessage(content) {
+  const status = document.createElement("div");
+  status.classList.add("chat-status-message");
+  status.setAttribute("role", "status");
+  status.textContent = content;
+  return status;
+}
+
+// The token view shows the system instructions as a turn, but incremental
+// rendering only appends new turns — make sure the system turn exists when
+// prompting while already inside the token view.
+function ensureSystemTurnRendered() {
+  if (state.chatView !== "token") return;
+  const messagesContainer = getMessagesContainer();
+  if (!messagesContainer) return;
+  if (messagesContainer.querySelector(".token-turn.system")) return;
+  const systemIndex = messages.findIndex(
+    (message) => message.role === "system",
+  );
+  if (systemIndex === -1) return;
+  const turn = renderTokenTurn(messages[systemIndex], systemIndex);
+  const emptyState = document.getElementById("chat-empty-state");
+  if (emptyState && emptyState.parentElement === messagesContainer) {
+    messagesContainer.insertBefore(turn, emptyState.nextSibling);
+  } else {
+    messagesContainer.insertBefore(turn, messagesContainer.firstChild);
+  }
+}
+
+export function appendMessage(
+  message,
+  messageIndex = messages.indexOf(message),
+) {
+  const messagesContainer = getMessagesContainer();
+  if (!messagesContainer) return null;
+
   setEmptyStateVisible(false);
+  if (state.chatView === "token") {
+    const turn = renderTokenTurn(message, messageIndex);
+    messagesContainer.appendChild(turn);
+    scrollChatToBottom(true);
+    return turn;
+  }
+  const turn = buildChatTurn(message);
+  messagesContainer.appendChild(turn);
   scrollChatToBottom(true);
-  return newMessage;
+  return turn.querySelector(".message");
 }
 
 function removeLastMessage() {
   const messagesContainer = getMessagesContainer();
-  const messageContainers =
-    messagesContainer?.querySelectorAll(".message-container");
-  if (messageContainers?.length > 0) {
-    messageContainers[messageContainers.length - 1].remove();
+  if (!messagesContainer) return;
+  const turns = messagesContainer.querySelectorAll(
+    ".message-container, .token-turn",
+  );
+  if (turns.length > 0) {
+    turns[turns.length - 1].remove();
   }
-  if (!messagesContainer?.querySelector(".message-container")) {
-    setEmptyStateVisible(true);
-  }
+  setEmptyStateVisible(
+    !messagesContainer.querySelector(".message-container, .token-turn"),
+  );
 }
 
 function appendStatusMessage(content) {
   const messagesContainer = getMessagesContainer();
   if (!messagesContainer) return;
-  const status = document.createElement("div");
-  status.classList.add("chat-status-message");
-  status.setAttribute("role", "status");
-  status.textContent = content;
-  messagesContainer.appendChild(status);
+  statusMessages.push(content);
+  messagesContainer.appendChild(buildStatusMessage(content));
   setEmptyStateVisible(false);
   scrollChatToBottom();
 }
 
 export function updateLastMessage(content) {
+  // In the token view the per-token callback renders the streamed chips.
+  if (state.chatView === "token") return;
   const messageDoms = getMessagesContainer()?.querySelectorAll(".message");
   if (!messageDoms?.length) return;
   const lastMessageDom = messageDoms[messageDoms.length - 1];
@@ -113,6 +182,65 @@ export function updateLastMessage(content) {
   lastMessageDom.classList.toggle("is-generating", isGenerating);
   lastMessageDom.parentElement.setAttribute("aria-busy", String(isGenerating));
   scrollChatToBottom();
+}
+
+// Re-renders the whole conversation from state for the active view. Used when
+// switching views so every view shows the same underlying messages.
+function renderConversation() {
+  const messagesContainer = getMessagesContainer();
+  const emptyState = document.getElementById("chat-empty-state");
+  if (!messagesContainer || !emptyState) return;
+
+  const hasConversation = messages.some((message) => message.role !== "system");
+  messagesContainer.replaceChildren(emptyState);
+  messagesContainer.classList.toggle("token-view", state.chatView === "token");
+  emptyState.hidden = hasConversation;
+  if (!hasConversation) return;
+
+  messages.forEach((message, index) => {
+    if (message.role === "system" && state.chatView !== "token") return;
+    if (state.chatView === "token") {
+      messagesContainer.appendChild(renderTokenTurn(message, index));
+    } else {
+      messagesContainer.appendChild(buildChatTurn(message));
+    }
+  });
+  for (const content of statusMessages) {
+    messagesContainer.appendChild(buildStatusMessage(content));
+  }
+  scrollChatToBottom(true);
+}
+
+// Switches the active conversation view (chat, text, or token) and re-renders.
+export function setChatView(view) {
+  if (!CHAT_VIEWS.includes(view) || state.chatView === view) return;
+  const wasToken = state.chatView === "token";
+  state.chatView = view;
+  const chatViewElement = document.getElementById("chat-view");
+  if (chatViewElement) chatViewElement.dataset.selectedView = view;
+  logger.debug("Chat view switched to:", view);
+
+  if (view === "token") {
+    // The token view inspects recorded distributions in the shared side
+    // panel, so force the panel visible while the token view is active.
+    if (!state.showProbabilities) {
+      restorePanelVisibilityOnExit = true;
+      setProbabilityVisibility(true);
+    }
+    renderConversation();
+    syncProbabilityPanel();
+    return;
+  }
+
+  if (wasToken) {
+    clearTokenSelection();
+    restoreLiveProbabilityPanel();
+    if (restorePanelVisibilityOnExit) {
+      restorePanelVisibilityOnExit = false;
+      setProbabilityVisibility(false);
+    }
+  }
+  renderConversation();
 }
 
 function refreshSendButton() {
@@ -170,15 +298,30 @@ function resizeInput() {
   input.style.height = `${Math.min(input.scrollHeight, MAX_INPUT_HEIGHT)}px`;
 }
 
+function currentSamplingInputs() {
+  const temp = parseFloat(document.getElementById("temp-input")?.value ?? "1");
+  const topP = parseFloat(document.getElementById("topp-input")?.value ?? "1");
+  return {
+    temperature: isNaN(temp) ? 1.0 : temp,
+    topP: isNaN(topP) ? 1.0 : topP,
+  };
+}
+
 export function resetChat() {
   const systemPrompt = getCurrentSystemPrompt();
   messages.length = 0;
   messages.push({ content: systemPrompt, role: "system" });
+  statusMessages.length = 0;
+  clearTokenSelection();
 
   const messagesContainer = getMessagesContainer();
   const emptyState = document.getElementById("chat-empty-state");
   if (messagesContainer && emptyState) {
     messagesContainer.replaceChildren(emptyState);
+    messagesContainer.classList.toggle(
+      "token-view",
+      state.chatView === "token",
+    );
     emptyState.hidden = false;
   }
 
@@ -208,8 +351,10 @@ export function onMessageSend() {
   );
 
   const message = { content: input, role: "user" };
+  ensureSystemTurnRendered();
   messages.push(message);
-  appendMessage(message);
+  const userIndex = messages.length - 1;
+  appendMessage(message, userIndex);
   syncSystemPromptLock();
   refreshSendButton();
 
@@ -218,7 +363,28 @@ export function onMessageSend() {
   userInput.setAttribute("aria-busy", "true");
   resizeInput();
 
-  appendMessage({ content: GENERATING_TEXT, role: "assistant" });
+  // The in-progress reply lives in messages so every view can render it; the
+  // engine only receives the finalized history (the placeholder is excluded).
+  const assistantMessage = {
+    content: "",
+    role: "assistant",
+    tokens: [],
+    tokensSource: "logprobs",
+    tokensModelId: state.loadedModel,
+    streaming: true,
+  };
+  messages.push(assistantMessage);
+  const assistantIndex = messages.length - 1;
+  appendMessage(assistantMessage, assistantIndex);
+
+  // Split the prompt into tokens for the token view; the turn refreshes
+  // itself once the asynchronous tokenization finishes.
+  ensureMessageTokens(message).then((tokens) => {
+    if (tokens && state.chatView === "token") {
+      refreshTokenTurn(message, userIndex);
+    }
+  });
+
   resetTokenDiagnostics();
   resetTokenCount(true);
   let usageReceived = false;
@@ -227,18 +393,70 @@ export function onMessageSend() {
     updateTokenCount(usage);
   };
 
+  const sampling = currentSamplingInputs();
+  let segmentsRequested = false;
+
+  const onUpdate = (content) => {
+    assistantMessage.content = content;
+    updateLastMessage(content);
+  };
+
+  const onToken = (token) => {
+    assistantMessage.tokens.push(token);
+    appendTokenChip(assistantMessage, assistantIndex, token);
+    if (!segmentsRequested) {
+      // The prefill has completed by the first streamed token, so the
+      // engine's recorded prompt segments (template tokens included) are
+      // ready to attribute to the turns.
+      segmentsRequested = true;
+      void fetchPromptSegments(assistantMessage, assistantIndex);
+    }
+    syncProbabilityPanel();
+    scrollChatToBottom();
+  };
+
+  const finalizeAssistantMessage = (content) => {
+    assistantMessage.streaming = false;
+    assistantMessage.content = content;
+    assistantMessage.sampling = sampling;
+  };
+
   const onFinishGenerating = (finalMessage, wasStopped) => {
     logger.debug("AI response finished. Message length:", finalMessage.length);
-    if (wasStopped) {
-      if (finalMessage.length > 0) {
-        updateLastMessage(finalMessage);
-      } else {
-        removeLastMessage();
-      }
+    finalizeAssistantMessage(finalMessage);
+    if (wasStopped && finalMessage.length === 0) {
+      // Nothing was generated: drop the empty reply entirely.
+      messages.pop();
+      removeLastMessage();
       appendStatusMessage("Chat response was stopped early.");
     } else {
+      if (wasStopped) {
+        appendStatusMessage("Chat response was stopped early.");
+      }
       updateLastMessage(finalMessage);
+      if (state.chatView === "token") {
+        refreshTokenTurn(assistantMessage, assistantIndex);
+      }
     }
+    syncProbabilityPanel();
+    if (!usageReceived) resetTokenCount();
+    userInput.removeAttribute("aria-busy");
+    userInput.placeholder = INPUT_PLACEHOLDER;
+    refreshSendButton();
+  };
+
+  const onError = (err) => {
+    logger.error("Chat generation error:", err);
+    reportError(err, "Chat generation failed");
+    finalizeAssistantMessage(assistantMessage.content);
+    if (assistantMessage.tokens.length === 0) {
+      messages.pop();
+      removeLastMessage();
+    } else if (state.chatView === "token") {
+      refreshTokenTurn(assistantMessage, assistantIndex);
+    }
+    appendStatusMessage("Generation failed. See the error message above.");
+    syncProbabilityPanel();
     if (!usageReceived) resetTokenCount();
     userInput.removeAttribute("aria-busy");
     userInput.placeholder = INPUT_PLACEHOLDER;
@@ -246,19 +464,12 @@ export function onMessageSend() {
   };
 
   streamingGenerating(
-    messages,
-    updateLastMessage,
+    messages.slice(0, -1),
+    onUpdate,
     onFinishGenerating,
-    (err) => {
-      logger.error("Chat generation error:", err);
-      updateLastMessage("Generation failed. See the error message above.");
-      reportError(err, "Chat generation failed");
-      if (!usageReceived) resetTokenCount();
-      userInput.removeAttribute("aria-busy");
-      userInput.placeholder = INPUT_PLACEHOLDER;
-      refreshSendButton();
-    },
+    onError,
     onUsage,
+    onToken,
   );
 }
 
@@ -280,6 +491,15 @@ export function initChatView() {
       onMessageSend();
     }
   });
+
+  const viewSwitcher = document.getElementById("chat-view-switcher");
+  viewSwitcher?.addEventListener("cds-content-switcher-selected", (event) => {
+    const value = event.detail?.item?.value;
+    if (value) setChatView(value);
+  });
+  const chatViewElement = document.getElementById("chat-view");
+  if (chatViewElement) chatViewElement.dataset.selectedView = state.chatView;
+
   syncSystemPromptFromMessages();
   refreshSendButton();
   resetTokenCount();

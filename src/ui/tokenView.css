@@ -1,0 +1,169 @@
+/* eslint-disable css/no-invalid-properties -- Design tokens are defined in ../style.css :root */
+
+/* Token view: conversation rendered as per-turn token chips with a plain
+   token counter on the outer side of each turn (left for the model and
+   system, right for the user). Scoped under .token-view, which chatView.js
+   puts on #chat-messages while the token view is active. Chips are kept
+   compact so switching between the chat and token views feels seamless. */
+
+#chat-view .chat-messages.token-view {
+  width: min(100%, 90ch);
+}
+
+/* The wider token-view container must not shift the centered empty state. */
+#chat-view .chat-messages.token-view .chat-empty-state {
+  margin-inline: auto;
+}
+
+#chat-view .token-turn {
+  display: grid;
+  grid-template-columns: auto minmax(0, var(--chat-reading-width)) auto;
+  justify-content: center;
+  align-items: start;
+  column-gap: var(--space-3);
+  width: 100%;
+}
+
+#chat-view .token-turn-body {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+#chat-view .token-turn.assistant .token-turn-counter,
+#chat-view .token-turn.system .token-turn-counter {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+#chat-view .token-turn.user .token-turn-counter {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* Plain text counters: deliberately not styled like tokens. */
+#chat-view .token-turn-counter {
+  margin-top: var(--space-1);
+  padding: 0 var(--space-1);
+  color: var(--gray-9);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--font-small);
+  line-height: 1.4;
+  text-align: center;
+  -webkit-user-select: none;
+  /* eslint-disable-next-line css/use-baseline -- Safari still requires the prefixed property. */
+  user-select: none;
+}
+
+#chat-view .token-turn.user .token-turn-counter {
+  color: var(--accent-11);
+}
+
+#chat-view .token-turn-meta {
+  color: var(--gray-9);
+  font-size: var(--font-small);
+  line-height: 1.4;
+  pointer-events: none;
+  -webkit-user-select: none;
+  /* eslint-disable-next-line css/use-baseline -- Safari still requires the prefixed property. */
+  user-select: none;
+}
+
+#chat-view .token-turn.user .token-turn-meta {
+  color: var(--accent-11);
+  text-align: right;
+}
+
+#chat-view .token-turn.is-streaming .token-turn-meta {
+  color: var(--gray-10);
+}
+
+#chat-view .token-turn-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  align-content: flex-start;
+  min-width: 0;
+}
+
+/* User turns hug the right side, matching the chat view's alignment. */
+#chat-view .token-turn.user .token-turn-tokens {
+  justify-content: flex-end;
+}
+
+#chat-view .token-turn-pending {
+  color: var(--gray-9);
+  font-size: var(--font-small);
+  line-height: 1.5;
+}
+
+/* Compact chips: close to the size of the text they replace. */
+#chat-view .token-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  margin: 0;
+  padding: 1px 4px;
+  color: var(--gray-12);
+  background: var(--gray-3);
+  border: 1px solid var(--gray-5);
+  border-radius: var(--radius-control);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--font-body);
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+/* Selectable chips (generated assistant tokens) are real buttons. */
+#chat-view button.token-chip {
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+#chat-view button.token-chip:hover {
+  background: var(--gray-4);
+  border-color: var(--gray-6);
+}
+
+#chat-view button.token-chip:active {
+  background: var(--gray-5);
+}
+
+#chat-view button.token-chip:focus-visible {
+  outline: 2px solid var(--accent-12);
+  outline-offset: 2px;
+}
+
+#chat-view .token-chip.static {
+  cursor: default;
+}
+
+#chat-view .token-chip.empty-token {
+  justify-content: center;
+  min-width: 2em;
+}
+
+#chat-view .token-chip.selected,
+#chat-view .token-chip[aria-pressed='true'] {
+  color: var(--gray-12);
+  background: var(--gray-4);
+  border-color: var(--accent-12);
+}
+
+@media (max-width: 900px) {
+  #chat-view .token-turn {
+    column-gap: var(--space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #chat-view button.token-chip {
+    transition: none;
+  }
+}

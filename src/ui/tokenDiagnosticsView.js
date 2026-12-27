@@ -84,7 +84,7 @@ export function isEndingToken(tokenText) {
   );
 }
 
-function appendFormattedTokenText(span, tokenText) {
+export function appendFormattedTokenText(span, tokenText) {
   if (!tokenText) {
     const emptyMark = document.createElement("span");
     emptyMark.className = "formatting-mark-inline";
@@ -105,31 +105,18 @@ function appendFormattedTokenText(span, tokenText) {
   }
 }
 
-// Update probabilities chart UI
-export function updateProbabilitiesChart(
+// Renders one probability row per candidate into `container`, using the same
+// row markup as the live probabilities panel so both surfaces stay consistent.
+// Returns the computed chances for callers that want to display them too.
+export function renderProbabilityRows(
+  container,
   topLogprobs,
   chosenTokenText,
   chosenTokenLogprob,
+  temp,
+  topP,
 ) {
-  const chart = document.getElementById("probabilities-chart");
-  if (!chart || chart.closest("[hidden]")) return;
-  chart.replaceChildren();
-
-  const temp = parseFloat(document.getElementById("temp-input")?.value ?? "1");
-  const top_p = parseFloat(document.getElementById("topp-input")?.value ?? "1");
-  const finalTemp = isNaN(temp) ? 1.0 : temp;
-  const finalTopP = isNaN(top_p) ? 1.0 : top_p;
-
-  logger.debug(
-    "Updating probabilities chart — temperature:",
-    finalTemp,
-    "| top_p:",
-    finalTopP,
-    "| chosen Token:",
-    chosenTokenText,
-    "| candidates:",
-    topLogprobs,
-  );
+  container.replaceChildren();
 
   const candidates = [...topLogprobs];
   if (
@@ -141,8 +128,8 @@ export function updateProbabilitiesChart(
 
   const { withRawChance, pickChances } = calculateProbabilities(
     candidates,
-    finalTemp,
-    finalTopP,
+    temp,
+    topP,
   );
 
   // Render Row Elements
@@ -189,8 +176,45 @@ export function updateProbabilitiesChart(
     row.appendChild(barContainer);
     row.appendChild(rawChanceVal);
     row.appendChild(pickChanceVal);
-    chart.appendChild(row);
+    container.appendChild(row);
   });
+
+  return { withRawChance, pickChances };
+}
+
+// Update probabilities chart UI
+export function updateProbabilitiesChart(
+  topLogprobs,
+  chosenTokenText,
+  chosenTokenLogprob,
+) {
+  const chart = document.getElementById("probabilities-chart");
+  if (!chart || chart.closest("[hidden]")) return;
+
+  const temp = parseFloat(document.getElementById("temp-input")?.value ?? "1");
+  const top_p = parseFloat(document.getElementById("topp-input")?.value ?? "1");
+  const finalTemp = isNaN(temp) ? 1.0 : temp;
+  const finalTopP = isNaN(top_p) ? 1.0 : top_p;
+
+  logger.debug(
+    "Updating probabilities chart — temperature:",
+    finalTemp,
+    "| top_p:",
+    finalTopP,
+    "| chosen Token:",
+    chosenTokenText,
+    "| candidates:",
+    topLogprobs,
+  );
+
+  const { withRawChance } = renderProbabilityRows(
+    chart,
+    topLogprobs,
+    chosenTokenText,
+    chosenTokenLogprob,
+    finalTemp,
+    finalTopP,
+  );
 
   const empty = document.getElementById("probabilities-empty");
   if (empty) empty.hidden = withRawChance.length > 0;

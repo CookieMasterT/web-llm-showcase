@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="ui/overlays.css" />
     <link rel="stylesheet" href="ui/chat.css" />
+    <link rel="stylesheet" href="ui/tokenView.css" />
     <link rel="stylesheet" href="ui/carbon-components.css" />
 </head>
 
@@ -280,7 +281,7 @@
                             </div>
                             <span id="probabilities-status" class="probabilities-status" role="status" aria-live="polite">Waiting</span>
                         </div>
-                        <p class="probabilities-description">Top candidates for the latest token, adjusted for temperature and Top-P.</p>
+                        <p id="probabilities-description" class="probabilities-description">Top candidates for the latest token, adjusted for temperature and Top-P.</p>
                         <div class="probabilities-table">
                             <div class="prob-header-row" aria-hidden="true">
                                 <span class="header-tok">Token</span>

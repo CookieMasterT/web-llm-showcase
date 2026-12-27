@@ -96,7 +96,12 @@ function handleSystemPromptInput() {
     systemPromptInput.value = getCurrentSystemPrompt();
     return;
   }
-  ensureSystemMessage().content = systemPromptInput.value;
+  const systemMessage = ensureSystemMessage();
+  systemMessage.content = systemPromptInput.value;
+  // The token view splits the system prompt with the loaded model's
+  // tokenizer, so edited text must be tokenized again.
+  delete systemMessage.tokens;
+  delete systemMessage.tokensModelId;
 }
 
 function updateTempWarning() {
@@ -159,14 +164,5 @@ export function initChatSettings() {
   probabilityCheckbox?.addEventListener("cds-checkbox-changed", (event) => {
     setProbabilityVisibility(event.target.checked);
     logger.debug("Live probability panel visibility:", event.target.checked);
-  });
-
-  const viewSwitcher = document.getElementById("chat-view-switcher");
-  viewSwitcher?.addEventListener("cds-content-switcher-selected", (event) => {
-    const value = event.detail?.item?.value;
-    if (!value) return;
-    state.chatView = value;
-    document.getElementById("chat-view").dataset.selectedView = state.chatView;
-    logger.debug("Chat view placeholder selected:", state.chatView);
   });
 }
