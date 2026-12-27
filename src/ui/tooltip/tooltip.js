@@ -5,6 +5,10 @@ const VIEWPORT_MARGIN = 8;
 let tooltipEl = null;
 let activeTarget = null;
 let isInitialized = false;
+let lastPointerX = 0;
+let lastPointerY = 0;
+let positionMode = "pointer"; // "pointer" (cursor-following) or "focus" (near element)
+let attributeObserver = null;
 
 /**
  * Computes a viewport-clamped position for the tooltip near the given coordinates.
@@ -126,6 +130,10 @@ export function hideTooltip() {
 }
 
 function handlePointerOver(event) {
+  lastPointerX = event.clientX;
+  lastPointerY = event.clientY;
+  positionMode = "pointer";
+
   const target = event.target?.closest?.("[data-tooltip]");
   if (!target) return;
 
@@ -140,6 +148,8 @@ function handlePointerOver(event) {
 }
 
 function handlePointerMove(event) {
+  lastPointerX = event.clientX;
+  lastPointerY = event.clientY;
   if (!activeTarget || !tooltipEl || tooltipEl.classList.contains("hidden")) {
     return;
   }
@@ -198,6 +208,7 @@ function handleFocusIn(event) {
   el.textContent = text.trim();
   el.classList.remove("hidden");
   el.setAttribute("aria-hidden", "false");
+  positionMode = "focus";
   positionTooltipNearElement(target);
 }
 
@@ -210,6 +221,54 @@ function handleFocusOut() {
 function handleKeyDown(event) {
   if (event.key === "Escape") {
     hideTooltip();
+  }
+}
+
+/**
+ * Keeps the tooltip in sync when a `data-tooltip` attribute changes without a
+ * fresh hover/focus event (e.g. the theme toggle relabels itself while the
+ * cursor rests on it). A visible tooltip updates its text and position (the
+ * size may change) or hides when the attribute is removed; a tooltip added to
+ * the element currently under the cursor is shown immediately.
+ *
+ * @param {MutationRecord[]} mutations
+ */
+function handleDataTooltipChange(mutations) {
+  for (const mutation of mutations) {
+    const target = mutation.target;
+    if (typeof target.getAttribute !== "function") continue;
+
+    const text = target.getAttribute("data-tooltip");
+    const trimmed = typeof text === "string" ? text.trim() : "";
+
+    if (
+      target === activeTarget &&
+      tooltipEl &&
+      !tooltipEl.classList.contains("hidden")
+    ) {
+      if (!trimmed) {
+        hideTooltip();
+        return;
+      }
+      tooltipEl.textContent = trimmed;
+      if (positionMode === "focus") {
+        positionTooltipNearElement(target);
+      } else {
+        positionTooltipAt(lastPointerX, lastPointerY);
+      }
+      return;
+    }
+
+    // No tooltip is active: show one if the attribute appeared on the element
+    // the cursor is resting on (pointerover already fired while it had none).
+    if (!activeTarget && trimmed && target.matches?.(":hover")) {
+      activeTarget = target;
+      if (!target.hasAttribute("aria-describedby")) {
+        target.setAttribute("aria-describedby", TOOLTIP_ID);
+      }
+      showTooltip(trimmed, lastPointerX, lastPointerY);
+      return;
+    }
   }
 }
 
@@ -228,6 +287,15 @@ export function initTooltip() {
   document.addEventListener("keydown", handleKeyDown);
   window.addEventListener("scroll", hideTooltip, true);
   window.addEventListener("blur", hideTooltip);
+
+  if (typeof MutationObserver !== "undefined") {
+    attributeObserver = new MutationObserver(handleDataTooltipChange);
+    attributeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-tooltip"],
+      subtree: true,
+    });
+  }
 
   isInitialized = true;
 }
