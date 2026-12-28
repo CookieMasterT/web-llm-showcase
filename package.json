@@ -1,6 +1,6 @@
 {
   "name": "web-llm-showcase",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "private": true,
   "scripts": {
@@ -26,7 +26,7 @@
     "@carbon/web-components": "^2.70.0",
     "@ibm/plex-mono": "^2.5.0",
     "@ibm/plex-sans": "^2.0.0",
-    "markdown-it": "^15.2.1",
+    "markdown-it": "^15.2.2",
     "web-llm-unlocked": "file:./web-llm-unlocked"
   },
   "devDependencies": {
