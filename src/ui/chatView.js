@@ -24,6 +24,7 @@ import {
   syncSystemPromptFromMessages,
   syncSystemPromptLock,
 } from "./chatSettings.js";
+import { syncGenerationControls } from "./controls.js";
 
 const GENERATING_TEXT = "Generating…";
 const INPUT_PLACEHOLDER = "Write a prompt…";
@@ -76,6 +77,10 @@ export function syncChatAvailability() {
   if (eyebrow) eyebrow.textContent = copy.eyebrow;
   if (heading) heading.textContent = copy.heading;
   if (description) description.textContent = copy.description;
+
+  // Model load/unload changes whether composer actions (retry especially)
+  // can run, so re-sync all generation controls.
+  syncGenerationControls();
 }
 
 function getChatBox() {
@@ -224,7 +229,7 @@ export function updateLastMessage(content) {
 
 // Re-renders the whole conversation from state for the active view. Used when
 // switching views so every view shows the same underlying messages.
-function renderConversation() {
+export function renderConversation() {
   const messagesContainer = getMessagesContainer();
   const emptyState = document.getElementById("chat-empty-state");
   if (!messagesContainer || !emptyState) return;
@@ -382,6 +387,101 @@ export function resetChat() {
   scrollChatToBottom(true);
 }
 
+// Finds the last conversation turn (a user message plus its assistant reply)
+// and returns the removed user text, or null when there is no user turn.
+// The messages array always keeps user/assistant pairs adjacent; edge cases
+// (stopped before any token, generation error) can leave a trailing user
+// message without a reply.
+function popLastTurn() {
+  let userIndex = -1;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i].role === "user") {
+      userIndex = i;
+      break;
+    }
+  }
+  if (userIndex === -1) return null;
+
+  const userText = messages[userIndex].content;
+  // Remove the assistant reply first (it sits right after the user message),
+  // then the user message itself.
+  if (
+    userIndex + 1 < messages.length &&
+    messages[userIndex + 1].role === "assistant"
+  ) {
+    messages.splice(userIndex + 1, 1);
+  }
+  messages.splice(userIndex, 1);
+  return userText;
+}
+
+// Shared tail for the composer actions: after popping a turn, re-render,
+// clear token diagnostics, and refresh all dependent UI state.
+function afterTurnRemoved() {
+  statusMessages.length = 0;
+  clearTokenSelection();
+  renderConversation();
+  resetTokenDiagnostics();
+  resetTokenCount();
+  syncSystemPromptFromMessages();
+  refreshSendButton();
+  syncGenerationControls();
+  scrollChatToBottom(true);
+}
+
+function getUserInput() {
+  return document.getElementById("user-input");
+}
+
+function setUserInputValue(value) {
+  const userInput = getUserInput();
+  if (!userInput) return;
+  userInput.value = value;
+  if (!SUPPORTS_FIELD_SIZING) userInput.style.height = "auto";
+  resizeInput();
+  userInput.focus();
+}
+
+// Retry: re-send the latest prompt. Pops the last turn and immediately sends
+// the same text again, producing a fresh assistant reply.
+export function retryLatestPrompt() {
+  if (state.isInferring || state.isDownloading || state.loadedModel === null) {
+    return;
+  }
+  const userText = popLastTurn();
+  if (userText === null) return;
+  logger.debug("Retrying latest prompt.");
+  afterTurnRemoved();
+  setUserInputValue(userText);
+  onMessageSend();
+}
+
+// Edit: rewind the last turn and put the prompt back in the composer so the
+// user can modify it before re-sending.
+export function editLastPrompt() {
+  if (state.isInferring || state.isDownloading) return;
+  const userText = popLastTurn();
+  if (userText === null) return;
+  logger.debug("Editing last prompt.");
+  afterTurnRemoved();
+  setUserInputValue(userText);
+}
+
+// Rewind: drop the last chat turn entirely. With a single turn this is
+// equivalent to pressing reset (the system prompt is preserved either way).
+export function rewindLastTurn() {
+  if (state.isInferring || state.isDownloading) return;
+  const userText = popLastTurn();
+  if (userText === null) return;
+  logger.debug("Rewinding last chat turn.");
+  afterTurnRemoved();
+  const userInput = getUserInput();
+  if (userInput) {
+    userInput.value = "";
+    if (!SUPPORTS_FIELD_SIZING) userInput.style.height = "auto";
+  }
+}
+
 export function onMessageSend() {
   const userInput = document.getElementById("user-input");
   const input = userInput?.value.trim() ?? "";
@@ -526,6 +626,15 @@ export function initChatView() {
   // form-associated, so wire its click directly instead of relying on
   // form submission.
   document.getElementById("send")?.addEventListener("click", onMessageSend);
+  document
+    .getElementById("retry-btn")
+    ?.addEventListener("click", retryLatestPrompt);
+  document
+    .getElementById("edit-prompt-btn")
+    ?.addEventListener("click", editLastPrompt);
+  document
+    .getElementById("rewind-btn")
+    ?.addEventListener("click", rewindLastTurn);
   userInput?.addEventListener("input", resizeInput);
   userInput?.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {

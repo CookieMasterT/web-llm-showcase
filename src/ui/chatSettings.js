@@ -49,6 +49,22 @@ export function setSystemPromptLocked(locked) {
   // cds-textarea exposes the property as `readonly` (all lowercase).
   systemPromptInput.readonly = locked;
   systemPromptInput.setAttribute("aria-disabled", String(locked));
+
+  // cds-textarea exposes no ::part() for its inner <textarea>, so style it
+  // through the shadow root: a readonly field must not show a text cursor or
+  // allow text selection — the not-allowed cursor should cover the whole
+  // field, not just the host frame.
+  const applyInnerStyles = () => {
+    const inner = systemPromptInput.shadowRoot?.querySelector("textarea");
+    if (!inner) return;
+    inner.style.cursor = locked ? "not-allowed" : "";
+    inner.style.userSelect = locked ? "none" : "";
+  };
+  // The shadow root may not have rendered yet on first call; Lit renders
+  // asynchronously, so re-apply once the update completes.
+  applyInnerStyles();
+  systemPromptInput.updateComplete?.then(applyInnerStyles);
+
   if (locked) {
     systemPromptInput.setAttribute(
       "data-tooltip",

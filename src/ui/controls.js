@@ -20,7 +20,16 @@ export function syncGenerationControls() {
   const status = getElement("chat-generation-status");
   const sendButton = getElement("send");
   const resetButton = getElement("reset-btn");
+  const retryButton = getElement("retry-btn");
+  const editPromptButton = getElement("edit-prompt-btn");
+  const rewindButton = getElement("rewind-btn");
   const isStopping = state.isInferring && state.isStopped;
+  const hasUserTurn = messages.some((message) => message.role === "user");
+  const composerActionsDisabled =
+    !hasUserTurn ||
+    state.isInferring ||
+    state.isDownloading ||
+    state.loadedModel === null;
 
   if (sendButton) {
     sendButton.disabled =
@@ -31,6 +40,18 @@ export function syncGenerationControls() {
     // Reset is only meaningful once the conversation holds messages beyond
     // the system prompt; keep it disabled on an empty conversation.
     resetButton.disabled = messages.length <= 1;
+  }
+
+  // Composer actions (retry / edit / rewind) need a user turn to act on and
+  // an idle engine; retry additionally needs a loaded model to re-send.
+  if (retryButton) retryButton.disabled = composerActionsDisabled;
+  if (editPromptButton) {
+    editPromptButton.disabled =
+      !hasUserTurn || state.isInferring || state.isDownloading;
+  }
+  if (rewindButton) {
+    rewindButton.disabled =
+      !hasUserTurn || state.isInferring || state.isDownloading;
   }
 
   if (pauseButton) {

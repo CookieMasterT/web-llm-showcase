@@ -5,6 +5,28 @@
     <title>WebLLM Showcase</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta charset="UTF-8" />
+    <script>
+        // Set the color theme before first paint to avoid a flash of the
+        // wrong theme. Follows the stored preference, falling back to the
+        // system theme on the first visit. Mirrors the logic in
+        // src/ui/theme.js (which owns the toggle and persistence).
+        (function () {
+            var theme = "g100";
+            try {
+                var stored = localStorage.getItem("carbon-theme");
+                if (stored === "g10" || stored === "g100") {
+                    theme = stored;
+                } else if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+                    theme = "g10";
+                }
+            } catch (e) {
+                if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+                    theme = "g10";
+                }
+            }
+            document.documentElement.dataset.carbonTheme = theme;
+        })();
+    </script>
     <link rel="icon" href="/icons/cpu.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="ui/overlays.css" />
@@ -256,6 +278,17 @@
                             <div class="chat-composer-topline">
                                 <label for="user-input" class="chat-sr-only">Message</label>
                                 <span id="chat-token-count" class="chat-token-count" role="status" aria-live="polite">Tokens: —</span>
+                                <div class="chat-composer-actions" role="group" aria-label="Conversation actions">
+                                    <button id="retry-btn" class="chat-composer-action" type="button" aria-label="Retry latest prompt" data-tooltip="Retry the latest prompt" disabled>
+                                        <img src="/icons/rotate-cw.svg" alt="" aria-hidden="true" />
+                                    </button>
+                                    <button id="edit-prompt-btn" class="chat-composer-action" type="button" aria-label="Edit last prompt" data-tooltip="Edit the last prompt" disabled>
+                                        <img src="/icons/pencil.svg" alt="" aria-hidden="true" />
+                                    </button>
+                                    <button id="rewind-btn" class="chat-composer-action" type="button" aria-label="Rewind last turn" data-tooltip="Rewind the last chat turn" disabled>
+                                        <img src="/icons/undo-2.svg" alt="" aria-hidden="true" />
+                                    </button>
+                                </div>
                             </div>
                             <div class="chat-input-shell">
                                 <textarea id="user-input" rows="1" placeholder="Write a prompt…" autocomplete="off" aria-describedby="chat-input-hint"></textarea>

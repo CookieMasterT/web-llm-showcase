@@ -1,11 +1,11 @@
 // Light/dark mode toggle for the Carbon theme.
 //
-// The active theme lives on <html data-carbon-theme>: "g100" (dark, the
-// default) or "g10" (light). Carbon web components consume the emitted
-// --cds-* custom properties through their shadow DOM, and the app's own
-// design tokens in src/style.css map onto the same variables, so switching
-// this one attribute re-themes the entire app. The choice is persisted in
-// localStorage.
+// The active theme lives on <html data-carbon-theme>: "g100" (dark) or "g10"
+// (light). Carbon web components consume the emitted --cds-* custom
+// properties through their shadow DOM, and the app's own design tokens in
+// src/style.css map onto the same variables, so switching this one attribute
+// re-themes the entire app. The choice is persisted in localStorage; on the
+// very first visit (no stored preference) the system theme is used.
 
 import { logger } from "../utils/logger.js";
 
@@ -13,14 +13,26 @@ const STORAGE_KEY = "carbon-theme";
 const DARK_THEME = "g100";
 const LIGHT_THEME = "g10";
 
+function getSystemTheme() {
+  try {
+    return window.matchMedia("(prefers-color-scheme: light)").matches
+      ? LIGHT_THEME
+      : DARK_THEME;
+  } catch (error) {
+    logger.warn("Could not read the system color theme:", error);
+    return DARK_THEME;
+  }
+}
+
 function readStoredTheme() {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored === LIGHT_THEME ? LIGHT_THEME : DARK_THEME;
+    if (stored === LIGHT_THEME || stored === DARK_THEME) return stored;
   } catch (error) {
     logger.warn("Could not read the stored color theme:", error);
-    return DARK_THEME;
   }
+  // First visit (or unreadable storage): follow the system theme.
+  return getSystemTheme();
 }
 
 function storeTheme(theme) {
