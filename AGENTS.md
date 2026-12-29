@@ -25,6 +25,7 @@
 ### File Catalog
 
 - `vite.config.js`: Contains Vite configuration, entry points, CSS imports, and other build/serve settings.
+- `TRADEMARKS.md`: Third-party trademark and attribution notices for the model-series logos in `public/`; disclaims ownership of all third-party marks and lists each logo's owner. Keep it updated when adding or removing logos.
 - `eslint.config.js`: ESLint configuration defining linting rules and target files; JavaScript files use LF line endings.
 - `package.json`: Contains project metadata, dependencies, and npm script commands.
 - `tests/markdownFormatter.test.js`: Regression tests for Markdown rendering, code whitespace, keyboard-focusable code blocks, HTML escaping, and remote image suppression.
@@ -32,8 +33,8 @@
 - `tests/webgpuData.test.js`: Tests the WebGPU data snapshot for unloaded and loaded model memory estimates.
 - `tests/tokenPieces.test.js`: Unit tests for `diffTokenPieces` (cumulative-decode token splitting, merged-byte pieces, fallback decoding).
 - `tests/promptSegments.test.js`: Unit tests for `matchPromptSegmentsToMessages` (full prefill, last-round prefill, empty system prompt, missing reply header, surplus segments).
-- `public/`: Contains local model-series logos and the shared external-link icon.
-- `public/icons/`: Contains local Lucide interface icons and their ISC license for home navigation, search, model status, device indicators, and chat composer actions. Icon strokes use the theme-neutral `#8d8d8d` so they stay visible in both light and dark mode; `sun.svg` / `moon.svg` are the theme-toggle icons; `rotate-cw.svg` (retry), `pencil.svg` (edit prompt), and `undo-2.svg` (rewind turn) are the composer action icons.
+- `public/`: Contains local model-series logos. The brand logos are third-party trademarks; each SVG carries an XML comment identifying its owner, and ownership/attribution is disclaimed in `TRADEMARKS.md` at the repo root.
+- `public/icons/`: Contains local Lucide interface icons and their ISC license for home navigation, search, model status, device indicators, link icons (`link.svg`, `external-link.svg`), and chat composer actions. Icon strokes use the theme-neutral `#8d8d8d` so they stay visible in both light and dark mode; `sun.svg` / `moon.svg` are the theme-toggle icons; `rotate-cw.svg` (retry), `pencil.svg` (edit prompt), and `undo-2.svg` (rewind turn) are the composer action icons.
 
 - `src/index.html`: The main HTML entry point for the application, containing raw HTML, Carbon `<cds-*>` components, and import maps. The active color theme lives on `<html data-carbon-theme>` (`"g100"` dark, `"g10"` light). An inline `<head>` script sets the theme before first paint from the stored preference or the system theme (`prefers-color-scheme`), avoiding a flash of the wrong theme; `src/ui/theme.js` mirrors this logic for the toggle. The chat composer topline (`.chat-composer-topline`) holds the token count and three icon-only action buttons: retry latest prompt (`#retry-btn`), edit last prompt (`#edit-prompt-btn`), and rewind last turn (`#rewind-btn`).
 - `src/index.js`: The primary JavaScript entry point; imports `src/carbon.js` first, then initializes application modules, shared UI overlays, the theme toggle, and global error handlers.
