@@ -1,5 +1,6 @@
 import { subscribeToWebGPUData } from "../../state/webgpuData.js";
 import { openModal } from "../modal/modal.js";
+import { assetUrl } from "../../utils/assetUrl.js";
 
 export function showWebGPUInfo() {
   openModal({
@@ -7,8 +8,8 @@ export function showWebGPUInfo() {
     html: `
       <p>WebGPU lets websites use your device's graphics processor (the GPU) to run parallel computing tasks, such as rendering graphics or running AI models locally. This showcase requires WebGPU to download or load a model.</p>
       <p>If WebGPU is unavailable, you might need to switch browsers. WebGPU availability depends on both the browser and the underlying operating system, and it may need to be enabled via a flag or command-line switch.</p>
-      <p>You can find a list of supported browsers at the <a href="https://github.com/gpuweb/gpuweb/wiki/Implementation-Status#implementation-status" target="_blank" rel="noopener noreferrer"><img src="/icons/external-link.svg" alt="" aria-hidden="true">GPU for the Web Wiki</a>.</p>
-      <p>You may also check your device's support at <a href="https://webgpureport.org/" target="_blank" rel="noopener noreferrer"><img src="/icons/external-link.svg" alt="" aria-hidden="true">WebGPU Report</a>.</p>
+      <p>You can find a list of supported browsers at the <a href="https://github.com/gpuweb/gpuweb/wiki/Implementation-Status#implementation-status" target="_blank" rel="noopener noreferrer"><img src="${assetUrl("/icons/external-link.svg")}" alt="" aria-hidden="true">GPU for the Web Wiki</a>.</p>
+      <p>You may also check your device's support at <a href="https://webgpureport.org/" target="_blank" rel="noopener noreferrer"><img src="${assetUrl("/icons/external-link.svg")}" alt="" aria-hidden="true">WebGPU Report</a>.</p>
     `,
   });
 }

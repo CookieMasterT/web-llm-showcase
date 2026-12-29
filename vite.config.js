@@ -4,8 +4,10 @@ import path from "path";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export default defineConfig({
-  base: "/web-llm-showcase/",
+export default defineConfig(({ command }) => ({
+  // The base is build-only: the production build is served from the
+  // /web-llm-showcase/ GitHub Pages path, while local dev serves from /.
+  base: command === "build" ? "/web-llm-showcase/" : "/",
   root: "src",
   publicDir: "../public",
   server: {
@@ -34,4 +36,4 @@ export default defineConfig({
       console.warn(msg, options);
     },
   },
-});
+}));

@@ -8,6 +8,7 @@
 // very first visit (no stored preference) the system theme is used.
 
 import { logger } from "../utils/logger.js";
+import { assetUrl } from "../utils/assetUrl.js";
 
 const STORAGE_KEY = "carbon-theme";
 const DARK_THEME = "g100";
@@ -60,7 +61,8 @@ function reflectTheme(toggle, theme) {
   const label = toggle.querySelector(".theme-toggle-label");
   if (label) label.textContent = light ? "Dark mode" : "Light mode";
   const icon = toggle.querySelector(".theme-toggle-icon");
-  if (icon) icon.src = light ? "/icons/moon.svg" : "/icons/sun.svg";
+  if (icon)
+    icon.src = light ? assetUrl("/icons/moon.svg") : assetUrl("/icons/sun.svg");
 
   // navigation.js owns the collapsed-sidebar tooltips of .nav-btn elements;
   // only patch the tooltip here when the theme changes while collapsed.

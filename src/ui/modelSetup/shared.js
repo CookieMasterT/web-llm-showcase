@@ -2,6 +2,7 @@ import { state } from "../../state/appState.js";
 import modelData from "../../models/model_data.json";
 import { availableModels } from "../../services/webllmEngine.js";
 import { logger } from "../../utils/logger.js";
+import { assetUrl } from "../../utils/assetUrl.js";
 
 const RECENT_MODELS_COOKIE = "webllm-recent-models";
 const MAX_RECENT_MODELS = 5;
@@ -224,7 +225,7 @@ export function makeExternalLink(url, label, className = "model-card-link") {
   });
 
   const icon = document.createElement("img");
-  icon.src = "/icons/external-link.svg";
+  icon.src = assetUrl("/icons/external-link.svg");
   icon.alt = "";
   icon.setAttribute("aria-hidden", "true");
   link.append(icon, document.createTextNode(label));
@@ -266,14 +267,14 @@ export function makeModelCard(model, { onSelect } = {}) {
   if (group?.icon) {
     const icon = document.createElement("img");
     icon.className = "model-card-icon";
-    icon.src = group.icon;
+    icon.src = assetUrl(group.icon);
     icon.alt = "";
     icon.setAttribute("aria-hidden", "true");
     main.append(icon);
   } else {
     const icon = document.createElement("img");
     icon.className = "model-card-icon model-card-generic-icon";
-    icon.src = "/icons/cpu.svg";
+    icon.src = assetUrl("/icons/cpu.svg");
     icon.alt = "";
     icon.setAttribute("aria-hidden", "true");
     main.append(icon);

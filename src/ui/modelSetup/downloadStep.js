@@ -7,6 +7,7 @@ import {
 } from "../../services/webllmEngine.js";
 import { syncChatAvailability } from "../chatView.js";
 import { logger } from "../../utils/logger.js";
+import { assetUrl } from "../../utils/assetUrl.js";
 import { reportError } from "../../utils/errorHandler.js";
 import { refreshStorageData } from "../../state/storageData.js";
 import { getWebGPUData } from "../../state/webgpuData.js";
@@ -372,7 +373,7 @@ export function showModelDetails(
   if (group?.icon) {
     const icon = document.createElement("img");
     icon.className = "model-detail-icon";
-    icon.src = group.icon;
+    icon.src = assetUrl(group.icon);
     icon.alt = "";
     icon.setAttribute("aria-hidden", "true");
     header.append(icon);
