@@ -5,7 +5,7 @@ import {
   hasModelInCache,
   initializeWebLLMEngine,
 } from "../../services/webllmEngine.js";
-import { allowNavigation } from "../navigation.js";
+import { syncChatAvailability } from "../chatView.js";
 import { logger } from "../../utils/logger.js";
 import { reportError } from "../../utils/errorHandler.js";
 import { refreshStorageData } from "../../state/storageData.js";
@@ -566,7 +566,6 @@ async function startDownload(refreshModelChoiceViews) {
   state.isDownloading = true;
   setSetupControlsDisabled(true);
   updateDownloadButtonState();
-  allowNavigation(false);
   showModelProgress(downloadingModel);
 
   const sendBtn = document.getElementById("send");
@@ -597,16 +596,16 @@ async function startDownload(refreshModelChoiceViews) {
     refreshModelChoiceViews();
     updateDownloadButtonState();
     refreshStorageData();
+    syncChatAvailability();
     if (sendBtn) sendBtn.disabled = false;
-    allowNavigation(true);
   } catch (error) {
     logger.error("Model loading failed:", error);
     reportError(error, "Model loading failed");
     state.isDownloading = false;
     setSetupControlsDisabled(false);
     clearModelProgress();
-    allowNavigation(state.loadedModel !== null);
     updateDownloadButtonState();
+    syncChatAvailability();
     if (sendBtn) sendBtn.disabled = state.loadedModel === null;
   }
 }

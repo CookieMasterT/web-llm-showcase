@@ -1,6 +1,10 @@
 import { messages, state } from "../state/appState.js";
 import { logger } from "../utils/logger.js";
 import { engine } from "../services/webllmEngine.js";
+import {
+  readChatSettings,
+  updateChatSetting,
+} from "../utils/settingsStorage.js";
 
 let resetChatHandler = () => {};
 
@@ -154,9 +158,16 @@ export function initControls({ onReset } = {}) {
 
   const slider = getElement("speed-slider");
   if (slider) {
+    // Restore the persisted token delay.
+    const stored = readChatSettings();
+    slider.value = String(stored.tokenDelay);
     // Format the thumb's aria-valuetext and hover tooltip as a delay.
     slider.formatLabel = (value) => speedDelayLabel(value);
     slider.updateComplete?.then(() => labelSliderThumb(slider));
+    slider.addEventListener("cds-slider-changed", (event) => {
+      const value = Number(event.target.value);
+      if (Number.isFinite(value)) updateChatSetting("tokenDelay", value);
+    });
   }
   syncGenerationControls();
 }

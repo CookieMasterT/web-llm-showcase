@@ -12,6 +12,9 @@
   --chat-short-main-height: 320px;
   --chat-line-height: 1.55;
   --chat-backdrop: rgb(0 0 0 / 0.72);
+  /* Fixed (theme-independent) text color for the no-model chat blocker,
+     which sits on the always-black --chat-backdrop overlay. */
+  --chat-overlay-text: #f4f4f4;
 }
 
 #chat-view .chat-sr-only {
@@ -91,7 +94,11 @@
 #chat-view .chat-view-picker {
   grid-column: 3;
   min-width: 0;
-  margin: 0;
+  /* Extra room on the right keeps the switcher (and, via the shrinking
+     flexible track, the centered speed bar) further from the viewport edge,
+     so the view tooltips have space before they flip/clamp. The settings
+     toggle stays anchored to the right edge. */
+  margin: 0 var(--space-8) 0 0;
   padding: 0;
   border: 0;
 }
@@ -599,6 +606,7 @@
 }
 
 #chat-view .chat-input-container {
+  position: relative;
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
@@ -637,6 +645,39 @@
   background: var(--gray-2);
   border: 1px solid var(--gray-5);
   border-radius: var(--radius-container);
+}
+
+/* The blocker covers the entire composer (token count, input shell, and
+   meta row) and extends slightly past it with rounded corners, so it reads
+   as a distinct floating layer. The outset stays within the surrounding
+   layout padding at every breakpoint, so nothing clips. Its background and
+   text are deliberately theme-independent (fixed tokens next to
+   --chat-backdrop): the overlay is always black, so the message must not
+   follow the theme's text color or it would turn black-on-black in light
+   mode. */
+#chat-view .chat-input-overlay {
+  position: absolute;
+  inset: calc(-1 * var(--space-2));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  background: var(--chat-backdrop);
+  border-radius: var(--radius-container);
+  cursor: not-allowed;
+}
+
+#chat-view .chat-input-overlay[hidden] {
+  display: none;
+}
+
+#chat-view .chat-input-overlay p {
+  margin: 0;
+  color: var(--chat-overlay-text);
+  font-size: var(--font-title);
+  line-height: 1.4;
+  text-align: center;
 }
 
 #chat-view .chat-input-shell:hover {
@@ -1270,6 +1311,7 @@
     order: 3;
     flex: 1 1 100%;
     width: 100%;
+    margin-right: 0;
   }
 
   #chat-view .chat-view-options {

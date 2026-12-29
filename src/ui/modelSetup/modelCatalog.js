@@ -6,16 +6,6 @@ import {
 } from "./shared.js";
 
 const allModels = allModelGroups.flatMap(({ models }) => models);
-const knownTasks = new Set([
-  "chat",
-  "code",
-  "embedding",
-  "math",
-  "reasoning",
-  "text",
-  "vision",
-]);
-
 function getSizeInBillions(parameterCount) {
   const match = parameterCount.match(/^(\d+(?:\.\d+)?)([BM])$/i);
   if (!match) return null;
@@ -65,10 +55,7 @@ function getFilteredModels() {
     return (
       (!query || matchesQuery(model, query)) &&
       (family === "all" || group?.groupId === family) &&
-      (task === "all" ||
-        (task === "other"
-          ? !knownTasks.has(model.task)
-          : model.task === task)) &&
+      (task === "all" || model.task === task) &&
       matchesSize(model, size)
     );
   });

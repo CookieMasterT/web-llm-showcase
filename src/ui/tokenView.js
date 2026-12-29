@@ -409,13 +409,50 @@ export function syncProbabilityPanel() {
   }
 }
 
-// Restores the side panel's live-mode text after leaving the token view.
+// Restores the side panel's live-mode presentation after leaving the token
+// view. Instead of clearing the chart, the latest recorded distribution is
+// re-rendered with the current sampling inputs so the panel keeps showing
+// data when switching back from the token view.
 export function restoreLiveProbabilityPanel() {
   const description = document.getElementById("probabilities-description");
   if (description) description.textContent = DEFAULT_PANEL_DESCRIPTION;
   const empty = document.getElementById("probabilities-empty");
   if (empty) empty.textContent = DEFAULT_PANEL_EMPTY;
-  resetProbabilitiesChart();
+
+  const chart = document.getElementById("probabilities-chart");
+  const status = document.getElementById("probabilities-status");
+  if (!chart) return;
+
+  // Find the latest assistant token that has a recorded distribution.
+  let latest = null;
+  for (let m = messages.length - 1; m >= 0; m--) {
+    const message = messages[m];
+    if (message.role !== "assistant" || !message.tokens?.length) continue;
+    for (let i = message.tokens.length - 1; i >= 0; i--) {
+      if (hasDistribution(message.tokens[i])) {
+        latest = { message, token: message.tokens[i] };
+        break;
+      }
+    }
+    if (latest) break;
+  }
+
+  if (!latest) {
+    resetProbabilitiesChart();
+    return;
+  }
+
+  const sampling = currentSampling();
+  renderProbabilityRows(
+    chart,
+    latest.token.topLogprobs,
+    latest.token.text,
+    { token: latest.token.text, logprob: latest.token.logprob },
+    sampling.temperature,
+    sampling.topP,
+  );
+  if (empty) empty.hidden = true;
+  if (status) status.textContent = "Latest";
 }
 
 // Fetches the exact prompt segments the engine prefilled for the current

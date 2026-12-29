@@ -52,6 +52,7 @@ function getCatalogModels() {
   );
 
   for (const modelId of availableModels) {
+    if (!modelData.other.includeUncataloguedModels) break;
     if (documentedVariants.has(modelId)) continue;
     if (blacklistedModelIds.has(modelId)) continue;
     otherModels.push({
@@ -234,11 +235,9 @@ export function getTaskLabel(task) {
   const taskLabels = {
     chat: "Chat",
     code: "Code",
-    embedding: "Embeddings",
     math: "Math",
     reasoning: "Reasoning",
     text: "Text generation",
-    vision: "Vision",
   };
   return taskLabels[task] ?? "Other";
 }

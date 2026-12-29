@@ -1,6 +1,10 @@
 import { messages, state } from "../state/appState.js";
 import { DEFAULT_SYSTEM_PROMPT } from "../config/constants.js";
 import { logger } from "../utils/logger.js";
+import {
+  readChatSettings,
+  updateChatSetting,
+} from "../utils/settingsStorage.js";
 
 const SYSTEM_PROMPT_LOCKED_TOOLTIP =
   "Locked after the first prompt. Reset the chat to edit it again.";
@@ -65,7 +69,7 @@ export function syncSystemPromptFromMessages() {
   syncSystemPromptLock();
 }
 
-export function setProbabilityVisibility(visible) {
+export function setProbabilityVisibility(visible, { persist = true } = {}) {
   const show = Boolean(visible);
   state.showProbabilities = show;
   if (probabilityCheckbox) probabilityCheckbox.checked = show;
@@ -80,6 +84,8 @@ export function setProbabilityVisibility(visible) {
   if (!show && chart) chart.replaceChildren();
   if (empty) empty.hidden = show && Boolean(chart?.hasChildNodes());
   if (status) status.textContent = "Waiting";
+
+  if (persist) updateChatSetting("showProbabilities", show);
 }
 
 function openSettings() {
@@ -122,8 +128,15 @@ export function initChatSettings() {
   probabilitiesPanel = document.getElementById("probabilities-panel");
   chatMainLayout = document.getElementById("chat-main-layout");
 
+  // Restore persisted sampling and panel-visibility settings.
+  const stored = readChatSettings();
+  if (tempInput) tempInput.value = String(stored.temperature);
+  const toppInput = document.getElementById("topp-input");
+  if (toppInput) toppInput.value = String(stored.topP);
+  state.showProbabilities = stored.showProbabilities;
+
   syncSystemPromptFromMessages();
-  setProbabilityVisibility(state.showProbabilities);
+  setProbabilityVisibility(state.showProbabilities, { persist: false });
   updateTempWarning();
 
   settingsToggle?.addEventListener("click", openSettings);
@@ -159,7 +172,16 @@ export function initChatSettings() {
   systemPromptInput?.addEventListener("input", handleSystemPromptInput);
 
   // Carbon number inputs emit cds-number-input on every user edit.
-  tempInput?.addEventListener("cds-number-input", updateTempWarning);
+  tempInput?.addEventListener("cds-number-input", (event) => {
+    updateTempWarning();
+    const value = parseFloat(event.target.value);
+    if (Number.isFinite(value)) updateChatSetting("temperature", value);
+  });
+
+  toppInput?.addEventListener("cds-number-input", (event) => {
+    const value = parseFloat(event.target.value);
+    if (Number.isFinite(value)) updateChatSetting("topP", value);
+  });
 
   probabilityCheckbox?.addEventListener("cds-checkbox-changed", (event) => {
     setProbabilityVisibility(event.target.checked);

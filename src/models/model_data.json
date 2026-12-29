@@ -936,7 +936,7 @@
     "id": "other",
     "name": "Other",
     "description": "Standalone models, models for tasks other than chat, and engine models that do not yet have a documented series.",
-    "includeUncataloguedModels": true,
+    "includeUncataloguedModels": false,
     "models": [
       {
         "id": "openhermes-2.5-mistral-7b",

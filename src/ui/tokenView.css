@@ -6,13 +6,11 @@
    puts on #chat-messages while the token view is active. Chips are kept
    compact so switching between the chat and token views feels seamless. */
 
-#chat-view .chat-messages.token-view {
+/* Only widen the container when token turns are present. When only the empty
+   state is visible, keep the standard reading width so the empty state does
+   not shift horizontally between chat and token views. */
+#chat-view .chat-messages.token-view:has(.token-turn) {
   width: min(100%, 90ch);
-}
-
-/* The wider token-view container must not shift the centered empty state. */
-#chat-view .chat-messages.token-view .chat-empty-state {
-  margin-inline: auto;
 }
 
 #chat-view .token-turn {

@@ -32,11 +32,11 @@
                 <img src="/icons/cpu.svg" alt="" aria-hidden="true" />
                 <span>Models</span>
             </button>
-            <button id="nav-chat" class="nav-btn" type="button" data-view-target="chat" aria-label="Chat" aria-disabled="true">
+            <button id="nav-chat" class="nav-btn" type="button" data-view-target="chat" aria-label="Chat">
                 <img src="/icons/message-square.svg" alt="" aria-hidden="true" />
                 <span>Chat</span>
             </button>
-            <button id="nav-insights" class="nav-btn" type="button" data-view-target="insights" aria-label="Insights" aria-disabled="true">
+            <button id="nav-insights" class="nav-btn" type="button" data-view-target="insights" aria-label="Insights">
                 <img src="/icons/chart-no-axes-column-increasing.svg" alt="" aria-hidden="true" />
                 <span>Insights</span>
             </button>
@@ -114,10 +114,7 @@
                                 <cds-select-item value="code" label="Code">Code</cds-select-item>
                                 <cds-select-item value="math" label="Math">Math</cds-select-item>
                                 <cds-select-item value="reasoning" label="Reasoning">Reasoning</cds-select-item>
-                                <cds-select-item value="vision" label="Vision">Vision</cds-select-item>
-                                <cds-select-item value="embedding" label="Embeddings">Embeddings</cds-select-item>
                                 <cds-select-item value="text" label="Text generation">Text generation</cds-select-item>
-                                <cds-select-item value="other" label="Other">Other</cds-select-item>
                             </cds-select>
                             <cds-select id="model-size-filter" label-text="Size" value="all">
                                 <cds-select-item value="all" label="Any size">Any size</cds-select-item>
@@ -232,9 +229,9 @@
 
                     <div class="chat-view-picker" role="group" aria-label="Chat view">
                         <cds-content-switcher id="chat-view-switcher" value="chat">
-                            <cds-content-switcher-item value="chat">Chat</cds-content-switcher-item>
-                            <cds-content-switcher-item value="text">Text</cds-content-switcher-item>
-                            <cds-content-switcher-item value="token">Token</cds-content-switcher-item>
+                            <cds-content-switcher-item value="chat" data-tooltip="Rendered Markdown reply">Chat</cds-content-switcher-item>
+                            <cds-content-switcher-item value="text" data-tooltip="Raw unformatted text">Text</cds-content-switcher-item>
+                            <cds-content-switcher-item value="token" data-tooltip="Per-token breakdown with probabilities">Token</cds-content-switcher-item>
                         </cds-content-switcher>
                     </div>
 
@@ -248,9 +245,9 @@
                         <div id="chat-box" class="chat-box" role="log" aria-live="polite" aria-relevant="additions" aria-label="Chat messages" tabindex="0">
                             <div id="chat-messages" class="chat-messages">
                                 <div id="chat-empty-state" class="chat-empty-state">
-                                    <p class="chat-eyebrow">START AN EXPERIMENT</p>
-                                    <h2>Ask the model something.</h2>
-                                    <p>Send a prompt to see the response stream in. Open generation settings to adjust sampling or system instructions.</p>
+                                    <p id="chat-empty-eyebrow" class="chat-eyebrow">START AN EXPERIMENT</p>
+                                    <h2 id="chat-empty-heading">Ask the model something.</h2>
+                                    <p id="chat-empty-description">Send a prompt to see the response stream in. Open generation settings to adjust sampling or system instructions.</p>
                                 </div>
                             </div>
                         </div>
@@ -270,6 +267,9 @@
                             <div class="chat-composer-meta">
                                 <p id="chat-input-hint" class="chat-input-hint">Enter to send · Shift + Enter for a new line</p>
                                 <p id="chat-model-name" class="chat-model-name">No model loaded</p>
+                            </div>
+                            <div id="chat-input-overlay" class="chat-input-overlay" hidden>
+                                <p>A model is required to chat. Download one from the Models page.</p>
                             </div>
                         </form>
                     </section>

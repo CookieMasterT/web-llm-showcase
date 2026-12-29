@@ -1,11 +1,7 @@
 import { VIEW_NAVS } from "../config/constants.js";
 import { logger } from "../utils/logger.js";
 
-const MODEL_REQUIRED_TOOLTIP = "Please download the model weights first.";
-
 export function initNavigation() {
-  allowNavigation(false);
-
   const sidebar = document.querySelector(".sidebar");
   const sidebarToggle = document.getElementById("sidebar-toggle");
   if (sidebar && sidebarToggle) {
@@ -23,8 +19,6 @@ export function initNavigation() {
   document.querySelectorAll("[data-view-target]").forEach((element) => {
     element.addEventListener("click", () => {
       const { viewTarget } = element.dataset;
-      const navElement = document.getElementById(`nav-${viewTarget}`);
-      if (navElement?.getAttribute("aria-disabled") === "true") return;
 
       logger.debug(`Navigating to view: "${viewTarget}".`);
       VIEW_NAVS.forEach((v) => {
@@ -55,34 +49,10 @@ function setSidebarCollapsed(sidebar, toggle, collapsed) {
   if (brand) brand.disabled = collapsed;
 
   sidebar.querySelectorAll(".nav-btn").forEach((button) => {
-    if (button.getAttribute("aria-disabled") === "true") {
-      button.setAttribute("data-tooltip", MODEL_REQUIRED_TOOLTIP);
-    } else if (collapsed) {
+    if (collapsed) {
       button.setAttribute("data-tooltip", button.getAttribute("aria-label"));
     } else {
       button.removeAttribute("data-tooltip");
-    }
-  });
-}
-
-export function allowNavigation(allow) {
-  const blockedViews = ["chat", "insights"];
-  const sidebar = document.querySelector(".sidebar");
-  const collapsed = sidebar?.classList.contains("is-collapsed");
-  blockedViews.forEach((view) => {
-    const navElement = document.getElementById(`nav-${view}`);
-    if (!navElement) return;
-
-    navElement.setAttribute("aria-disabled", String(!allow));
-    if (!allow) {
-      navElement.setAttribute("data-tooltip", MODEL_REQUIRED_TOOLTIP);
-    } else if (collapsed) {
-      navElement.setAttribute(
-        "data-tooltip",
-        navElement.getAttribute("aria-label"),
-      );
-    } else {
-      navElement.removeAttribute("data-tooltip");
     }
   });
 }

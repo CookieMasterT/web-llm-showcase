@@ -3,6 +3,10 @@ import { streamingGenerating } from "../services/chatService.js";
 import { logger } from "../utils/logger.js";
 import { reportError } from "../utils/errorHandler.js";
 import { formatAssistantMessage } from "../utils/markdownFormatter.js";
+import {
+  readChatSettings,
+  updateChatSetting,
+} from "../utils/settingsStorage.js";
 import { resetTokenDiagnostics } from "./tokenDiagnosticsView.js";
 import {
   appendTokenChip,
@@ -36,8 +40,42 @@ const statusMessages = [];
 // should be hidden again when leaving it.
 let restorePanelVisibilityOnExit = false;
 
+const EMPTY_STATE_DEFAULT = {
+  eyebrow: "START AN EXPERIMENT",
+  heading: "Ask the model something.",
+  description:
+    "Send a prompt to see the response stream in. Open generation settings to adjust sampling or system instructions.",
+};
+
+const EMPTY_STATE_NO_MODEL = {
+  eyebrow: "NO MODEL LOADED",
+  heading: "Download a model to get started.",
+  description:
+    "Head to the Models page to browse and download a model. Once it is loaded, come back here to start chatting.",
+};
+
 function getMessagesContainer() {
   return document.getElementById("chat-messages");
+}
+
+// Shows or hides the chat input overlay and swaps the empty-state message
+// depending on whether a model is loaded. Called on init and whenever the
+// loaded model changes.
+export function syncChatAvailability() {
+  const hasModel = state.loadedModel !== null;
+  const overlay = document.getElementById("chat-input-overlay");
+  if (overlay) overlay.hidden = hasModel;
+
+  const userInput = document.getElementById("user-input");
+  if (userInput) userInput.disabled = !hasModel;
+
+  const copy = hasModel ? EMPTY_STATE_DEFAULT : EMPTY_STATE_NO_MODEL;
+  const eyebrow = document.getElementById("chat-empty-eyebrow");
+  const heading = document.getElementById("chat-empty-heading");
+  const description = document.getElementById("chat-empty-description");
+  if (eyebrow) eyebrow.textContent = copy.eyebrow;
+  if (heading) heading.textContent = copy.heading;
+  if (description) description.textContent = copy.description;
 }
 
 function getChatBox() {
@@ -212,20 +250,22 @@ function renderConversation() {
 }
 
 // Switches the active conversation view (chat, text, or token) and re-renders.
-export function setChatView(view) {
+export function setChatView(view, { persist = true } = {}) {
   if (!CHAT_VIEWS.includes(view) || state.chatView === view) return;
   const wasToken = state.chatView === "token";
   state.chatView = view;
   const chatViewElement = document.getElementById("chat-view");
   if (chatViewElement) chatViewElement.dataset.selectedView = view;
   logger.debug("Chat view switched to:", view);
+  if (persist) updateChatSetting("chatView", view);
 
   if (view === "token") {
     // The token view inspects recorded distributions in the shared side
     // panel, so force the panel visible while the token view is active.
+    // This is a temporary override, not a user preference, so don't persist.
     if (!state.showProbabilities) {
       restorePanelVisibilityOnExit = true;
-      setProbabilityVisibility(true);
+      setProbabilityVisibility(true, { persist: false });
     }
     renderConversation();
     syncProbabilityPanel();
@@ -233,11 +273,13 @@ export function setChatView(view) {
   }
 
   if (wasToken) {
-    clearTokenSelection();
+    // Keep state.selectedToken intact: renderConversation() rebuilds the
+    // chips from state, so re-entering the token view restores the selected
+    // chip and its distribution in the side panel. Reset still clears it.
     restoreLiveProbabilityPanel();
     if (restorePanelVisibilityOnExit) {
       restorePanelVisibilityOnExit = false;
-      setProbabilityVisibility(false);
+      setProbabilityVisibility(false, { persist: false });
     }
   }
   renderConversation();
@@ -492,7 +534,14 @@ export function initChatView() {
     }
   });
 
+  // Restore the persisted chat view before wiring the switcher.
+  const stored = readChatSettings();
+  if (stored.chatView !== state.chatView) {
+    state.chatView = stored.chatView;
+  }
+
   const viewSwitcher = document.getElementById("chat-view-switcher");
+  if (viewSwitcher) viewSwitcher.value = state.chatView;
   viewSwitcher?.addEventListener("cds-content-switcher-selected", (event) => {
     const value = event.detail?.item?.value;
     if (value) setChatView(value);
@@ -501,6 +550,7 @@ export function initChatView() {
   if (chatViewElement) chatViewElement.dataset.selectedView = state.chatView;
 
   syncSystemPromptFromMessages();
+  syncChatAvailability();
   refreshSendButton();
   resetTokenCount();
   resizeInput();
