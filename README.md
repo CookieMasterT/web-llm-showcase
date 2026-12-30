@@ -1,11 +1,13 @@
 # Web LLM Showcase
 
-This project is a showcase of LLM inference running directly in your browser using the `web-llm-unlocked` project.
+This project is a showcase of LLM inference running directly in your browser using the [`web-llm-unlocked`](https://github.com/CookieMasterT/web-llm-unlocked/) project, a fork of mlc-ai's [`web-llm`](https://github.com/mlc-ai/web-llm)
+
+> **The site is already deployed** at [https://cookiemastert.github.io/web-llm-showcase/](https://cookiemastert.github.io/web-llm-showcase/) - you can try it right away without cloning or running anything locally.
 
 ## Prerequisites
 
 Make sure you have the following installed:
-* [Node.js](https://nodejs.org/) (v18 or higher recommended)
+* [Node.js](https://nodejs.org/) (v22 or higher recommended)
 * [Git](https://git-scm.com/)
 
 ---
