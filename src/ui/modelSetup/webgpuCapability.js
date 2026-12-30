@@ -1,4 +1,7 @@
-import { subscribeToWebGPUData } from "../../state/webgpuData.js";
+import {
+  subscribeToWebGPUData,
+  getWebGPUData,
+} from "../../state/webgpuData.js";
 import { openModal } from "../modal/modal.js";
 import { assetUrl } from "../../utils/assetUrl.js";
 
@@ -12,6 +15,101 @@ export function showWebGPUInfo() {
       <p>You may also check your device's support at <a href="https://webgpureport.org/" target="_blank" rel="noopener noreferrer"><img src="${assetUrl("/icons/external-link.svg")}" alt="" aria-hidden="true">WebGPU Report</a>.</p>
     `,
   });
+}
+
+function formatBytes(bytes) {
+  if (bytes === null || bytes === undefined) return "Unknown";
+  if (bytes >= 1024 * 1024 * 1024) {
+    return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  }
+  if (bytes >= 1024 * 1024) {
+    return `${Math.round(bytes / (1024 * 1024))} MB`;
+  }
+  return `${bytes} B`;
+}
+
+/**
+ * Opens a detail modal with the full WebGPU data snapshot: adapter info,
+ * device memory, and the loaded model's estimated memory usage.
+ */
+export function showWebGPUDetail() {
+  const data = getWebGPUData();
+  const { webgpu, model, memory } = data;
+
+  const rows = [];
+
+  // Status
+  rows.push([
+    "Status",
+    webgpu.canRun === true
+      ? "Available"
+      : webgpu.canRun === false
+        ? "Unavailable"
+        : "Checking…",
+  ]);
+
+  if (webgpu.error) {
+    rows.push(["Error", webgpu.error]);
+  }
+
+  // Adapter details
+  if (webgpu.adapter) {
+    const a = webgpu.adapter;
+    if (a.vendor) rows.push(["Vendor", a.vendor]);
+    if (a.architecture) rows.push(["Architecture", a.architecture]);
+    if (a.device) rows.push(["Device", a.device]);
+    if (a.description) rows.push(["Description", a.description]);
+    rows.push(["Max buffer size", formatBytes(a.limits?.maxBufferSize)]);
+    rows.push([
+      "Max storage buffer binding",
+      formatBytes(a.limits?.maxStorageBufferBindingSize),
+    ]);
+  }
+
+  // Memory
+  if (memory.deviceMemoryGB !== null) {
+    rows.push(["Device memory", `~${memory.deviceMemoryGB} GB`]);
+  }
+  if (model.loaded && model.estimatedMemoryMB !== null) {
+    rows.push([
+      "Model memory (estimated)",
+      formatBytes(model.estimatedMemoryMB * 1024 * 1024),
+    ]);
+    if (memory.estimatedModelMemoryPercentOfDeviceMemory !== null) {
+      rows.push([
+        "Share of device memory",
+        `${memory.estimatedModelMemoryPercentOfDeviceMemory}%`,
+      ]);
+    }
+  }
+  if (model.loaded && model.id) {
+    rows.push(["Loaded model", model.id]);
+  }
+
+  rows.push(["Note", memory.measurementNote]);
+
+  const dl = rows
+    .map(
+      ([term, value]) =>
+        `<div class="webgpu-detail-row"><dt>${term}</dt><dd>${value ?? "Unknown"}</dd></div>`,
+    )
+    .join("");
+
+  openModal({
+    title: "WebGPU details",
+    html: `
+      <dl class="webgpu-detail-list">${dl}</dl>
+      <p><cds-link id="webgpu-detail-more-info" href="#">About WebGPU</cds-link></p>
+    `,
+  });
+
+  const moreInfo = document.getElementById("webgpu-detail-more-info");
+  if (moreInfo) {
+    moreInfo.addEventListener("click", (event) => {
+      event.preventDefault();
+      showWebGPUInfo();
+    });
+  }
 }
 
 function showWebGPUUnavailableWarning() {
@@ -63,28 +161,20 @@ export function maybeShowWebGPUWarning() {
   });
 }
 
+/**
+ * Wires the WebGPU download blocker button (overlaid on the dashboard
+ * download button when WebGPU is unavailable). The dashboard widget itself
+ * is updated by dashboard.js via subscribeToWebGPUData.
+ */
 export function initWebGPUCapability({ updateDownloadButtonState }) {
-  document.getElementById("webgpu-info").addEventListener("click", (event) => {
-    event.preventDefault();
-    showWebGPUInfo();
-  });
   document
     .getElementById("webgpu-download-blocker")
     .addEventListener("click", showWebGPUInfo);
 
-  const status = document.getElementById("webgpu-status");
   const blocker = document.getElementById("webgpu-download-blocker");
-  const container = status.closest(".browser-capability");
 
   return subscribeToWebGPUData((data) => {
     const { canRun } = data.webgpu;
-    container.classList.toggle("is-unavailable", canRun === false);
-    status.textContent =
-      canRun === true
-        ? "WebGPU is available"
-        : canRun === false
-          ? "WebGPU unavailable"
-          : "Checking WebGPU…";
     blocker.hidden = canRun !== false;
     updateDownloadButtonState();
   });

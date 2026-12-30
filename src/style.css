@@ -1030,7 +1030,7 @@
 
     #model-detail-empty.hidden,
     #model-detail-content.hidden,
-    #model-download-section.hidden {
+    #model-select-section.hidden {
         display: none;
     }
 

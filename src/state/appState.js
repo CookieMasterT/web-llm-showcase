@@ -14,6 +14,7 @@ export const messages = [
 
 export const state = {
   loadedModel: null, // the currently loaded/running model, or null if none loaded
+  selectedModel: null, // the currently selected model variant id, or null if none selected
   isDownloading: false, // if a model is being downloaded or loaded
   isPaused: false, // if the model should pause due to the user hitting "PAUSE".
   isStopped: false, // if the model is stopping due to the user hitting "STOP", notably reset before each query.

@@ -25,6 +25,7 @@ let snapshot = {
     downloadedModelCount: null,
     downloadedModelIds: [],
     modelBytes: null,
+    modelBytesById: {},
     otherWebLLMShowcaseDataBytes: null,
     modelBytesMeasured: false,
   },
@@ -62,19 +63,23 @@ async function getCachedModelBytes(cacheStorage, modelUrls) {
   const keys = await cache.keys();
   let totalBytes = 0;
   let complete = true;
+  const perModelBytes = new Map();
 
   for (const request of keys) {
-    if (!getModelIdForCacheUrl(request.url, modelUrls)) continue;
+    const modelId = getModelIdForCacheUrl(request.url, modelUrls);
+    if (!modelId) continue;
     const response = await cache.match(request);
     const contentLength = response?.headers.get("content-length");
     if (contentLength === null || !/^\d+$/.test(contentLength)) {
       complete = false;
       continue;
     }
-    totalBytes += Number(contentLength);
+    const bytes = Number(contentLength);
+    totalBytes += bytes;
+    perModelBytes.set(modelId, (perModelBytes.get(modelId) ?? 0) + bytes);
   }
 
-  return complete ? totalBytes : null;
+  return complete ? { totalBytes, perModelBytes } : null;
 }
 
 async function getDownloadedModels(models, hasModel) {
@@ -129,6 +134,7 @@ export async function collectStorageData({
       downloadedModelCount: null,
       downloadedModelIds: [],
       modelBytes: null,
+      modelBytesById: {},
       otherWebLLMShowcaseDataBytes: null,
       modelBytesMeasured: false,
     },
@@ -168,14 +174,13 @@ export async function collectStorageData({
         })
       : Promise.resolve(null);
 
-  const [estimate, persisted, downloadedModels, modelBytes] = await Promise.all(
-    [
+  const [estimate, persisted, downloadedModels, modelBytesResult] =
+    await Promise.all([
       estimatePromise,
       persistedPromise,
       downloadedModelsPromise,
       modelBytesPromise,
-    ],
-  );
+    ]);
 
   if (estimate) {
     next.storage.usageBytes = Number.isFinite(estimate.usage)
@@ -209,11 +214,14 @@ export async function collectStorageData({
   }
   next.site.downloadedModelIds = downloadedModels.downloadedModelIds;
   next.site.downloadedModelCount = downloadedModels.downloadedModelCount;
-  next.site.modelBytes = modelBytes;
-  next.site.modelBytesMeasured = modelBytes !== null;
+  next.site.modelBytes = modelBytesResult?.totalBytes ?? null;
+  next.site.modelBytesById = modelBytesResult
+    ? Object.fromEntries(modelBytesResult.perModelBytes)
+    : {};
+  next.site.modelBytesMeasured = modelBytesResult !== null;
   next.site.otherWebLLMShowcaseDataBytes =
-    next.storage.usageBytes !== null && modelBytes !== null
-      ? Math.max(0, next.storage.usageBytes - modelBytes)
+    next.storage.usageBytes !== null && next.site.modelBytes !== null
+      ? Math.max(0, next.storage.usageBytes - next.site.modelBytes)
       : null;
   if (!next.site.modelBytesMeasured) {
     next.notes.push(
@@ -251,6 +259,7 @@ export function getStorageData() {
     site: {
       ...snapshot.site,
       downloadedModelIds: [...snapshot.site.downloadedModelIds],
+      modelBytesById: { ...snapshot.site.modelBytesById },
     },
     notes: [...snapshot.notes],
     errors: [...snapshot.errors],

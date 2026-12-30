@@ -1,5 +1,6 @@
 import { VIEW_NAVS } from "../config/constants.js";
 import { logger } from "../utils/logger.js";
+import { showDashboard } from "./modelSetup/dashboard.js";
 
 export function initNavigation() {
   const sidebar = document.querySelector(".sidebar");
@@ -34,6 +35,12 @@ export function initNavigation() {
       const activeNavButton = document.getElementById(`nav-${viewTarget}`);
       activeNavButton.classList.add("active");
       activeNavButton.setAttribute("aria-current", "page");
+
+      // When navigating to the Models view, always land on the dashboard
+      // sub-view (not the model select screen).
+      if (viewTarget === "setup") {
+        showDashboard();
+      }
     });
   });
 }

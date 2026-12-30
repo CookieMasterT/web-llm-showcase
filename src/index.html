@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="ui/overlays.css" />
     <link rel="stylesheet" href="ui/chat.css" />
     <link rel="stylesheet" href="ui/tokenView.css" />
+    <link rel="stylesheet" href="ui/modelSetup/dashboard.css" />
     <link rel="stylesheet" href="ui/carbon-components.css" />
 </head>
 
@@ -102,83 +103,26 @@
 
         <!-- SETUP VIEW -->
         <section id="setup-view" class="view-panel hidden">
-            <header class="setup-heading">
-                <div>
-                    <p class="setup-step-label">MODEL LIBRARY</p>
-                    <h1>Explore models</h1>
-                    <p>Browse models to be downloaded to your browser. Filter the catalog, compare formats, and download one to get started.</p>
-                </div>
-                <div class="browser-capability">
-                    <svg class="browser-capability-warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path fill="none" d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-                        <path fill="none" d="M12 9v4" />
-                        <path fill="none" d="M12 17h.01" />
-                    </svg>
-                    <div class="browser-capability-body">
-                        <p id="webgpu-status" class="browser-capability-status" aria-live="polite">Checking WebGPU…</p>
-                        <p class="browser-capability-note">Required to run models in your browser.</p>
-                        <cds-link id="webgpu-info" href="#">More info</cds-link>
+            <!-- Dashboard sub-view (default) -->
+            <div id="setup-dashboard">
+                <header class="setup-heading">
+                    <div>
+                        <p class="setup-step-label">MODEL DASHBOARD</p>
+                        <h1>Your setup</h1>
+                        <p>Manage your selected model, browser storage, and device resources.</p>
                     </div>
-                </div>
-            </header>
-
-            <div class="model-browser-layout">
-                <section class="model-browser-main" aria-labelledby="model-list-heading">
-                    <div class="model-browser-toolbar">
-                        <cds-search id="model-search" label-text="Search models" placeholder="Name, creator, or model ID" autocomplete="off" close-button-label-text="Clear search"></cds-search>
-                        <div class="filter-controls">
-                            <cds-select id="model-family-filter" label-text="Family" value="all">
-                                <cds-select-item value="all" label="All families">All families</cds-select-item>
-                            </cds-select>
-                            <cds-select id="model-task-filter" label-text="Task" value="all">
-                                <cds-select-item value="all" label="All tasks">All tasks</cds-select-item>
-                                <cds-select-item value="chat" label="Chat">Chat</cds-select-item>
-                                <cds-select-item value="code" label="Code">Code</cds-select-item>
-                                <cds-select-item value="math" label="Math">Math</cds-select-item>
-                                <cds-select-item value="reasoning" label="Reasoning">Reasoning</cds-select-item>
-                                <cds-select-item value="text" label="Text generation">Text generation</cds-select-item>
-                            </cds-select>
-                            <cds-select id="model-size-filter" label-text="Size" value="all">
-                                <cds-select-item value="all" label="Any size">Any size</cds-select-item>
-                                <cds-select-item value="compact" label="Up to 3B">Up to 3B</cds-select-item>
-                                <cds-select-item value="balanced" label="3B–8B">3B–8B</cds-select-item>
-                                <cds-select-item value="large" label="Over 8B">Over 8B</cds-select-item>
-                            </cds-select>
-                            <cds-button id="clear-model-filters" kind="ghost" type="button">Clear filters</cds-button>
+                </header>
+                <div class="dashboard-grid">
+                    <!-- Model widget -->
+                    <section id="dashboard-model-widget" class="dashboard-widget dashboard-model-widget" aria-labelledby="dashboard-model-heading">
+                        <h2 id="dashboard-model-heading" class="dashboard-widget-title">Model</h2>
+                        <div id="dashboard-model-empty" class="dashboard-model-empty">
+                            <img src="/icons/cpu.svg" alt="" aria-hidden="true" />
+                            <p>No model selected</p>
+                            <cds-button id="dashboard-choose-model" kind="primary" type="button">Choose a model</cds-button>
                         </div>
-                    </div>
-
-                    <div class="results-heading">
-                        <h2 id="model-list-heading">Available models</h2>
-                        <p id="model-result-count" role="status" aria-live="polite"></p>
-                    </div>
-                    <div id="model-list" class="model-list" role="list" aria-label="Available models"></div>
-                </section>
-
-                <aside id="model-details" class="model-details-panel" aria-label="Selected model details">
-                    <div id="model-detail-empty" class="model-detail-empty">
-                        <img src="/icons/cpu.svg" alt="" aria-hidden="true" />
-                        <h2>Select a model</h2>
-                        <p>Choose a model from the catalog to review its details and available formats.</p>
-                    </div>
-                    <div id="model-detail-content" class="hidden"></div>
-                    <div id="model-download-section" class="download-container hidden">
-                        <div class="download-intro">
-                            <h3>Model format</h3>
-                            <p>Quantization and compute format affect download size and memory use.</p>
-                        </div>
-                        <dl class="format-explainer">
-                            <div>
-                                <dt>Weights</dt>
-                                <dd><code>q4</code> reduces size; <code>q0</code> keeps full precision.</dd>
-                            </div>
-                            <div>
-                                <dt>Compute</dt>
-                                <dd><code>f16</code> uses less memory than <code>f32</code>.</dd>
-                            </div>
-                        </dl>
-                        <div class="download-controls">
-                            <cds-select id="model-selection" label-text="Choose format"></cds-select>
+                        <div id="dashboard-model-content" class="hidden"></div>
+                        <div id="dashboard-download-section" class="dashboard-download-section hidden">
                             <div class="download-action">
                                 <cds-button id="download" kind="primary" type="button">Download</cds-button>
                                 <button id="webgpu-download-blocker" class="webgpu-download-blocker" type="button" hidden>
@@ -187,37 +131,144 @@
                                 </button>
                             </div>
                         </div>
+                        <div id="download-status" class="download-progress hidden">
+                            <p class="model-size hidden" aria-live="polite">Estimated model size: <span></span></p>
+                            <section class="loading-step download-step" data-phase="download" aria-labelledby="download-step-title">
+                                <div class="loading-step-header">
+                                    <h3 id="download-step-title">Downloading model</h3>
+                                    <span class="loading-step-state" aria-live="polite">Waiting</span>
+                                </div>
+                                <div class="segmented-progress" role="progressbar" aria-label="Downloading model" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"></div>
+                                <div class="loading-step-meta">
+                                    <span class="loading-count">Waiting for progress</span>
+                                    <span class="loading-elapsed">Elapsed: 0 sec</span>
+                                    <span class="loading-eta">Estimated time remaining: Calculating…</span>
+                                </div>
+                            </section>
+                            <section class="loading-step load-step" data-phase="load" aria-labelledby="load-step-title">
+                                <div class="loading-step-header">
+                                    <h3 id="load-step-title">Loading model</h3>
+                                    <span class="loading-step-state" aria-live="polite">Waiting</span>
+                                </div>
+                                <div class="segmented-progress" role="progressbar" aria-label="Loading model" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"></div>
+                                <div class="loading-step-meta">
+                                    <span class="loading-count">Waiting for progress</span>
+                                    <span class="loading-elapsed">Elapsed: 0 sec</span>
+                                    <span class="loading-eta">Estimated time remaining: Calculating…</span>
+                                </div>
+                            </section>
+                            <p class="download-complete hidden" role="status">Your model is loaded and ready to use.</p>
+                            <cds-button id="proceed-to-chat" kind="primary" type="button" class="proceed-to-chat hidden">Open chat</cds-button>
+                        </div>
+                    </section>
+
+                    <!-- Resources widget -->
+                    <button id="dashboard-resources-widget" class="dashboard-widget dashboard-resources-widget" type="button" aria-haspopup="dialog" aria-labelledby="dashboard-resources-heading">
+                        <h2 id="dashboard-resources-heading" class="dashboard-widget-title">Storage</h2>
+                        <div class="dashboard-widget-body">
+                            <p id="dashboard-resources-status" class="dashboard-widget-status" aria-live="polite">Checking storage…</p>
+                            <div id="dashboard-resources-bar" class="dashboard-meter hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Browser storage used by models">
+                                <div class="dashboard-meter-fill"></div>
+                            </div>
+                            <p id="dashboard-resources-detail" class="dashboard-widget-detail"></p>
+                        </div>
+                    </button>
+
+                    <!-- WebGPU widget -->
+                    <button id="dashboard-webgpu-widget" class="dashboard-widget dashboard-webgpu-widget" type="button" aria-haspopup="dialog" aria-labelledby="dashboard-webgpu-heading">
+                        <h2 id="dashboard-webgpu-heading" class="dashboard-widget-title">WebGPU</h2>
+                        <div class="dashboard-widget-body">
+                            <svg class="browser-capability-warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path fill="none" d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                                <path fill="none" d="M12 9v4" />
+                                <path fill="none" d="M12 17h.01" />
+                            </svg>
+                            <p id="webgpu-status" class="dashboard-widget-status" aria-live="polite">Checking WebGPU…</p>
+                            <div id="webgpu-resource-bar" class="dashboard-meter hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Device memory used by the loaded model">
+                                <div class="dashboard-meter-fill"></div>
+                            </div>
+                            <p id="webgpu-resource-label" class="dashboard-widget-detail"></p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Model select sub-view -->
+            <div id="setup-model-select" class="hidden">
+                <header class="setup-heading">
+                    <div>
+                        <button id="model-select-back" class="back-button" type="button">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" d="m15 18-6-6 6-6" /></svg>
+                            Back to dashboard
+                        </button>
+                        <p class="setup-step-label">MODEL LIBRARY</p>
+                        <h1>Choose a model</h1>
+                        <p>Browse the catalog and pick a model to use on your dashboard.</p>
                     </div>
-                    <div id="download-status" class="download-progress hidden">
-                        <p class="model-size hidden" aria-live="polite">Estimated model size: <span></span></p>
-                        <section class="loading-step download-step" data-phase="download" aria-labelledby="download-step-title">
-                            <div class="loading-step-header">
-                                <h3 id="download-step-title">Downloading model</h3>
-                                <span class="loading-step-state" aria-live="polite">Waiting</span>
+                </header>
+
+                <div class="model-browser-layout">
+                    <section class="model-browser-main" aria-labelledby="model-list-heading">
+                        <div class="model-browser-toolbar">
+                            <cds-search id="model-search" label-text="Search models" placeholder="Name, creator, or model ID" autocomplete="off" close-button-label-text="Clear search"></cds-search>
+                            <div class="filter-controls">
+                                <cds-select id="model-family-filter" label-text="Family" value="all">
+                                    <cds-select-item value="all" label="All families">All families</cds-select-item>
+                                </cds-select>
+                                <cds-select id="model-task-filter" label-text="Task" value="all">
+                                    <cds-select-item value="all" label="All tasks">All tasks</cds-select-item>
+                                    <cds-select-item value="chat" label="Chat">Chat</cds-select-item>
+                                    <cds-select-item value="code" label="Code">Code</cds-select-item>
+                                    <cds-select-item value="math" label="Math">Math</cds-select-item>
+                                    <cds-select-item value="reasoning" label="Reasoning">Reasoning</cds-select-item>
+                                    <cds-select-item value="text" label="Text generation">Text generation</cds-select-item>
+                                </cds-select>
+                                <cds-select id="model-size-filter" label-text="Size" value="all">
+                                    <cds-select-item value="all" label="Any size">Any size</cds-select-item>
+                                    <cds-select-item value="compact" label="Up to 3B">Up to 3B</cds-select-item>
+                                    <cds-select-item value="balanced" label="3B–8B">3B–8B</cds-select-item>
+                                    <cds-select-item value="large" label="Over 8B">Over 8B</cds-select-item>
+                                </cds-select>
+                                <cds-button id="clear-model-filters" kind="ghost" type="button">Clear filters</cds-button>
                             </div>
-                            <div class="segmented-progress" role="progressbar" aria-label="Downloading model" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"></div>
-                            <div class="loading-step-meta">
-                                <span class="loading-count">Waiting for progress</span>
-                                <span class="loading-elapsed">Elapsed: 0 sec</span>
-                                <span class="loading-eta">Estimated time remaining: Calculating…</span>
+                        </div>
+
+                        <div class="results-heading">
+                            <h2 id="model-list-heading">Available models</h2>
+                            <p id="model-result-count" role="status" aria-live="polite"></p>
+                        </div>
+                        <div id="model-list" class="model-list" role="list" aria-label="Available models"></div>
+                    </section>
+
+                    <aside id="model-details" class="model-details-panel" aria-label="Selected model details">
+                        <div id="model-detail-empty" class="model-detail-empty">
+                            <img src="/icons/cpu.svg" alt="" aria-hidden="true" />
+                            <h2>Select a model</h2>
+                            <p>Choose a model from the catalog to review its details and available formats.</p>
+                        </div>
+                        <div id="model-detail-content" class="hidden"></div>
+                        <div id="model-select-section" class="download-container hidden">
+                            <div class="download-intro">
+                                <h3>Model format</h3>
+                                <p>Quantization and compute format affect download size and memory use.</p>
                             </div>
-                        </section>
-                        <section class="loading-step load-step" data-phase="load" aria-labelledby="load-step-title">
-                            <div class="loading-step-header">
-                                <h3 id="load-step-title">Loading model</h3>
-                                <span class="loading-step-state" aria-live="polite">Waiting</span>
+                            <dl class="format-explainer">
+                                <div>
+                                    <dt>Weights</dt>
+                                    <dd><code>q4</code> reduces size; <code>q0</code> keeps full precision.</dd>
+                                </div>
+                                <div>
+                                    <dt>Compute</dt>
+                                    <dd><code>f16</code> uses less memory than <code>f32</code>.</dd>
+                                </div>
+                            </dl>
+                            <div class="download-controls">
+                                <cds-select id="model-selection" label-text="Choose format"></cds-select>
+                                <cds-button id="select-model-btn" kind="primary" type="button">Select model</cds-button>
                             </div>
-                            <div class="segmented-progress" role="progressbar" aria-label="Loading model" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"></div>
-                            <div class="loading-step-meta">
-                                <span class="loading-count">Waiting for progress</span>
-                                <span class="loading-elapsed">Elapsed: 0 sec</span>
-                                <span class="loading-eta">Estimated time remaining: Calculating…</span>
-                            </div>
-                        </section>
-                        <p class="download-complete hidden" role="status">Your model is loaded and ready to use.</p>
-                        <cds-button id="proceed-to-chat" kind="primary" type="button" class="proceed-to-chat hidden">Open chat</cds-button>
-                    </div>
-                </aside>
+                        </div>
+                    </aside>
+                </div>
             </div>
         </section>
 

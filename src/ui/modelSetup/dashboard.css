@@ -1,0 +1,314 @@
+/* eslint-disable css/no-invalid-properties -- Color tokens map onto Carbon
+   --cds-* variables emitted by src/styles/carbon-theme.scss, which the
+   linter cannot see. */
+/* Dashboard styles for the model setup view. The dashboard is the default
+   sub-view of the Models tab, showing three widgets: the selected model,
+   browser storage usage, and WebGPU capability. All colors use the design
+   tokens from src/style.css so the dashboard follows light/dark mode. */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-4);
+    align-items: start;
+}
+
+.dashboard-widget {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-4);
+    text-align: left;
+    background: var(--gray-2);
+    border: 1px solid var(--gray-4);
+    border-radius: var(--radius-container);
+    font: inherit;
+    color: inherit;
+}
+
+/* Clickable widgets (resources, webgpu) are real buttons. */
+button.dashboard-widget {
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+button.dashboard-widget:hover {
+    background: var(--gray-3);
+    border-color: var(--gray-5);
+}
+
+button.dashboard-widget:active {
+    background: var(--gray-4);
+}
+
+button.dashboard-widget:focus-visible {
+    outline: 2px solid var(--accent-12);
+    outline-offset: 2px;
+}
+
+.dashboard-widget-title {
+    margin: 0;
+    color: var(--gray-10);
+    font-size: var(--font-small);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.dashboard-widget-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.dashboard-widget-status {
+    margin: 0;
+    color: var(--gray-12);
+    font-size: var(--font-large);
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+}
+
+.dashboard-widget-detail {
+    margin: 0;
+    color: var(--gray-9);
+    font-size: var(--font-small);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+}
+
+/* Meter bar used by the resources and WebGPU widgets. A single fill bar,
+   unlike the segmented progress used during model download. */
+.dashboard-meter {
+    height: 8px;
+    overflow: hidden;
+    background: var(--gray-4);
+    border: 1px solid var(--gray-6);
+    border-radius: var(--radius-control);
+}
+
+.dashboard-meter-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent-9);
+    border-radius: var(--radius-control);
+    transition: width 300ms ease;
+}
+
+.dashboard-meter-fill.is-warning {
+    background: var(--warning-9);
+}
+
+.dashboard-meter-fill.is-success {
+    background: var(--success-9);
+}
+
+/* Model widget: empty state */
+.dashboard-model-empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+}
+
+.dashboard-model-empty img {
+    width: 32px;
+    height: 32px;
+    padding: var(--space-2);
+    background: var(--gray-4);
+    border-radius: var(--radius-control);
+}
+
+.dashboard-model-empty p {
+    margin: 0;
+    color: var(--gray-10);
+    line-height: 1.5;
+}
+
+/* Model widget: selected model display (rendered by dashboard.js) */
+.dashboard-model-info {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.dashboard-model-info img {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    object-fit: contain;
+    border-radius: var(--radius-control);
+}
+
+.dashboard-model-info-text {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.dashboard-model-name {
+    margin: 0;
+    color: var(--gray-12);
+    font-size: var(--font-large);
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+}
+
+.dashboard-model-meta {
+    margin: 0;
+    color: var(--gray-9);
+    font-size: var(--font-small);
+    line-height: 1.4;
+    overflow-wrap: break-word;
+}
+
+.dashboard-model-format {
+    margin: 0;
+    color: var(--gray-10);
+    font-size: var(--font-small);
+    line-height: 1.4;
+}
+
+.dashboard-model-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+}
+
+.dashboard-download-section {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.dashboard-download-section .download-action {
+    position: relative;
+}
+
+/* Back button on the model select screen */
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 44px;
+    margin: 0 0 var(--space-3);
+    padding: 0 var(--space-3) 0 var(--space-2);
+    color: var(--accent-11);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font: inherit;
+    font-size: var(--font-body);
+    cursor: pointer;
+}
+
+.back-button svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+}
+
+.back-button:hover {
+    color: var(--gray-12);
+    background: var(--gray-3);
+}
+
+.back-button:active {
+    background: var(--gray-4);
+}
+
+.back-button:focus-visible {
+    outline: 2px solid var(--accent-12);
+    outline-offset: 2px;
+}
+
+/* WebGPU widget unavailable state */
+.dashboard-webgpu-widget.is-unavailable {
+    border-color: var(--warning-9);
+}
+
+.dashboard-webgpu-widget.is-unavailable .browser-capability-warning-icon {
+    display: block;
+}
+
+.dashboard-webgpu-widget .browser-capability-warning-icon {
+    display: none;
+    width: 24px;
+    height: 24px;
+    color: var(--warning-11);
+}
+
+.dashboard-webgpu-widget.is-unavailable .dashboard-widget-status {
+    color: var(--warning-11);
+}
+
+/* Storage overview modal list */
+.storage-overview-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.storage-overview-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background: var(--gray-2);
+    border: 1px solid var(--gray-4);
+    border-radius: var(--radius-control);
+}
+
+.storage-overview-item-info {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.storage-overview-item-name {
+    color: var(--gray-12);
+    font-size: var(--font-body);
+    font-weight: 700;
+    overflow-wrap: break-word;
+}
+
+.storage-overview-item-size {
+    color: var(--gray-9);
+    font-size: var(--font-small);
+}
+
+.storage-overview-empty {
+    margin: var(--space-3) 0 0;
+    padding: var(--space-4);
+    color: var(--gray-10);
+    text-align: center;
+    background: var(--gray-2);
+    border: 1px dashed var(--gray-5);
+    border-radius: var(--radius-control);
+    line-height: 1.5;
+}
+
+.storage-overview-total {
+    margin: var(--space-3) 0 0;
+    color: var(--gray-10);
+    font-size: var(--font-small);
+    line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-meter-fill {
+        transition: none;
+    }
+
+    button.dashboard-widget {
+        transition: none;
+    }
+}

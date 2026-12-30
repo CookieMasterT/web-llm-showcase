@@ -11,6 +11,7 @@ import { assetUrl } from "../../utils/assetUrl.js";
 import { reportError } from "../../utils/errorHandler.js";
 import { refreshStorageData } from "../../state/storageData.js";
 import { getWebGPUData } from "../../state/webgpuData.js";
+import { renderDashboard, showDashboard } from "./dashboard.js";
 import {
   appendModelStatus,
   cachedVariants,
@@ -360,7 +361,7 @@ export function showModelDetails(
   detailsPanel.classList.add("has-selection");
   detailsPanel.closest(".model-browser-layout").classList.add("has-selection");
   document.getElementById("model-detail-empty").classList.add("hidden");
-  document.getElementById("model-download-section").classList.remove("hidden");
+  document.getElementById("model-select-section").classList.remove("hidden");
   const content = document.getElementById("model-detail-content");
   content.classList.remove("hidden");
   content.replaceChildren();
@@ -549,7 +550,7 @@ async function updateCachedVariants(refreshModelChoiceViews) {
   refreshModelChoiceViews();
 }
 
-async function startDownload(refreshModelChoiceViews) {
+export async function startDownload(refreshModelChoiceViews) {
   if (state.isDownloading) return;
   if (getWebGPUData().webgpu.canRun !== true) return;
   if (state.loadedModel && state.selectedModel === state.loadedModel) return;
@@ -567,6 +568,7 @@ async function startDownload(refreshModelChoiceViews) {
   state.isDownloading = true;
   setSetupControlsDisabled(true);
   updateDownloadButtonState();
+  renderDashboard();
   showModelProgress(downloadingModel);
 
   const sendBtn = document.getElementById("send");
@@ -598,6 +600,7 @@ async function startDownload(refreshModelChoiceViews) {
     updateDownloadButtonState();
     refreshStorageData();
     syncChatAvailability();
+    renderDashboard();
     if (sendBtn) sendBtn.disabled = false;
   } catch (error) {
     logger.error("Model loading failed:", error);
@@ -607,6 +610,7 @@ async function startDownload(refreshModelChoiceViews) {
     clearModelProgress();
     updateDownloadButtonState();
     syncChatAvailability();
+    renderDashboard();
     if (sendBtn) sendBtn.disabled = state.loadedModel === null;
   }
 }
@@ -623,9 +627,16 @@ export function initDownloadStep({ refreshModelChoiceViews }) {
     document.getElementById("nav-chat").click();
   });
 
-  document
-    .getElementById("download")
-    .addEventListener("click", () => startDownload(refreshModelChoiceViews));
+  // "Select model" button on the model select screen: confirm the chosen
+  // model + format and return to the dashboard.
+  document.getElementById("select-model-btn").addEventListener("click", () => {
+    const select = document.getElementById("model-selection");
+    if (select.value) {
+      state.selectedModel = select.value;
+    }
+    showDashboard();
+  });
+
   updateDownloadButtonState();
   updateCachedVariants(refreshModelChoiceViews);
 }

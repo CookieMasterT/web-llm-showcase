@@ -5,10 +5,12 @@ import {
   initDownloadStep,
   showModelDetails,
   updateDownloadButtonState,
+  startDownload,
 } from "./downloadStep.js";
 import { initModelCatalog, renderModelCatalog } from "./modelCatalog.js";
 import { setupViewState } from "./shared.js";
 import { initWebGPUCapability } from "./webgpuCapability.js";
+import { initDashboard, renderDashboard } from "./dashboard.js";
 
 function onSelectModel(model) {
   showModelDetails(model, {
@@ -32,6 +34,7 @@ function refreshModelChoiceViews() {
     }
     updateDownloadButtonState();
   }
+  renderDashboard();
 }
 
 export function initModelSetup() {
@@ -39,6 +42,9 @@ export function initModelSetup() {
   initWebGPUCapability({ updateDownloadButtonState });
   initDownloadStep({
     refreshModelChoiceViews,
+  });
+  initDashboard({
+    onDownload: () => startDownload(refreshModelChoiceViews),
   });
   logger.debug(
     "Model setup initialized. Available models:",

@@ -14,6 +14,7 @@ export const availableModelCardUrls = new Map(
 );
 export const cacheBackend = webllm.prebuiltAppConfig.cacheBackend ?? "cache";
 export const hasModelInCache = webllm.hasModelInCache;
+export const deleteModelAllInfoInCache = webllm.deleteModelAllInfoInCache;
 
 // Callback function for initializing progress
 export function updateEngineInitProgressCallback(report) {
